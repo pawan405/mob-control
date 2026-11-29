@@ -1619,6 +1619,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CameraFollow
   player: {fileID: 1464643991}
   offset: {x: 0, y: 5, z: -8}
+  lookAhead: {x: 0, y: 1.2, z: 3}
   smoothSpeed: 5
 --- !u!1001 &343596707
 PrefabInstance:
@@ -8569,6 +8570,7 @@ MonoBehaviour:
   spacing: 0.7
   minimumRadius: 0.5
   blendSpeed: 10
+  groundOffset: -0.45
   placementAttempts: 100
 --- !u!114 &1464643993
 MonoBehaviour:
@@ -8585,6 +8587,8 @@ MonoBehaviour:
   forwardSpeed: 5
   sideSpeed: 8
   horizontalLimit: 10
+  followSpawnHeading: 0
+  startAutomatically: 0
 --- !u!54 &1464643994
 Rigidbody:
   m_ObjectHideFlags: 0
