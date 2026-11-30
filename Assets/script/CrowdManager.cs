@@ -7,6 +7,11 @@ public class CrowdManager : MonoBehaviour
 {
     [Header("Player Settings")]
     public GameObject playerPrefab;
+    [SerializeField] private GameObject gameOverPanel;
+    private Transform gameOverRoot;
+    private bool handlesGameOver;
+    private bool gameOver;
+    private int displayedCount;
 
     [Header("Blob Formation Settings")]
     [Min(0.1f)]
@@ -44,6 +49,23 @@ public class CrowdManager : MonoBehaviour
 
     private void Start()
     {
+        handlesGameOver = gameOverPanel != null || gameObject.scene.name == "0 (1)";
+        if (handlesGameOver && gameOverPanel == null)
+        {
+            foreach (GameObject root in gameObject.scene.GetRootGameObjects())
+            {
+                foreach (Transform item in root.GetComponentsInChildren<Transform>(true))
+                {
+                    if (item.name != "GameOver") continue;
+                    gameOverRoot = item;
+                    Transform panel = item.Find("Panel");
+                    gameOverPanel = panel != null ? panel.gameObject : item.gameObject;
+                    break;
+                }
+                if (gameOverPanel != null) break;
+            }
+        }
+        if (gameOverPanel != null) gameOverPanel.SetActive(false);
         RegisterExistingPlayers();
         ArrangeFormation();
 
@@ -54,6 +76,10 @@ public class CrowdManager : MonoBehaviour
 
     private void Update()
     {
+        if (gameOver) return;
+        // Enemy and boss collisions can destroy members directly.
+        if (handlesGameOver && CurrentCount != displayedCount)
+            UpdatePlayerCountUI();
         MovePlayersIntoFormation();
     }
 
@@ -73,7 +99,7 @@ public class CrowdManager : MonoBehaviour
     // ADD PLAYERS
     public void AddPlayers(int amount)
     {
-        if (amount <= 0)
+        if (gameOver || amount <= 0)
             return;
 
         if (playerPrefab == null)
@@ -164,14 +190,39 @@ public class CrowdManager : MonoBehaviour
     // UPDATE UI COUNTER
     private void UpdatePlayerCountUI()
     {
+        displayedCount = CurrentCount;
         if (PlayerCountManager.Instance != null)
         {
-            PlayerCountManager.Instance.SetPlayerCount(CurrentCount);
+            PlayerCountManager.Instance.SetPlayerCount(displayedCount);
         }
         else
         {
             Debug.LogWarning("PlayerCountManager instance not found!");
         }
+
+        if (!handlesGameOver || displayedCount != 0 || gameOver) return;
+        gameOver = true;
+        if (TryGetComponent(out PlayerControl movement)) movement.enabled = false;
+        if (gameOverRoot != null) gameOverRoot.gameObject.SetActive(true);
+        if (gameOverPanel != null) gameOverPanel.SetActive(true);
+        Time.timeScale = 0f;
+    }
+
+    private void OnGUI()
+    {
+        if (!gameOver || (gameOverPanel != null && gameOverPanel.activeInHierarchy)) return;
+        var box = new Rect((Screen.width - 220) / 2f, (Screen.height - 100) / 2f, 220, 100);
+        GUI.Box(box, "Game Over");
+        if (GUI.Button(new Rect(box.x + 40, box.y + 45, 140, 35), "Restart"))
+        {
+            Time.timeScale = 1f;
+            UnityEngine.SceneManagement.SceneManager.LoadScene(gameObject.scene.name);
+        }
+    }
+
+    private void OnDestroy()
+    {
+        if (gameOver) Time.timeScale = 1f;
     }
 
     // ARRANGE CROWD FORMATION
