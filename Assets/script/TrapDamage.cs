@@ -12,6 +12,7 @@ public class TrapDamage : MonoBehaviour
         SoccerBall,
         TraphomeMid,
         Blade,
+        Punchtrap
 
     }
 
@@ -26,6 +27,7 @@ public class TrapDamage : MonoBehaviour
     public int soccerBallDamage = 3;
     public int traphomeMidDamage = 4;
     public int bladeDamage = 5;
+    public int punchtrapDamage = 2;
 
     private bool alreadyHit = false;
 
@@ -68,6 +70,10 @@ public class TrapDamage : MonoBehaviour
             case TrapType.Blade:
                 ApplyBladeDamage(crowd);
                 break;
+            case TrapType.Punchtrap:
+                ApplyPunch(crowd);
+                break;
+
 
         }
     }
@@ -119,5 +125,10 @@ public class TrapDamage : MonoBehaviour
     {
         crowd.RemovePlayers(bladeDamage);
         Debug.Log("Blade Damage: " + bladeDamage);
+    }
+    private void ApplyPunch(CrowdManager crowd)
+    {
+        crowd.RemovePlayers(punchtrapDamage);
+        Debug.Log("Punch Trap Damage: " + punchtrapDamage);
     }
 }
