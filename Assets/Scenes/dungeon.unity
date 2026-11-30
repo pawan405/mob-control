@@ -3574,6 +3574,7 @@ MonoBehaviour:
   soccerBallDamage: 3
   traphomeMidDamage: 4
   bladeDamage: 5
+  punchtrapDamage: 2
 --- !u!1001 &197800304
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4861,6 +4862,7 @@ MonoBehaviour:
   soccerBallDamage: 3
   traphomeMidDamage: 4
   bladeDamage: 5
+  punchtrapDamage: 2
 --- !u!1001 &295696700
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -7176,13 +7178,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 433057743}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.7071068, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: 3.348, y: 0.167, z: -12.727}
+  m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: 3.348, y: 0.167, z: -15.027003}
   m_LocalScale: {x: 0.155883, y: 0.11808788, z: 0.09618556}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: -90, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 90, z: 0}
 --- !u!1001 &435840140
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -7836,6 +7838,7 @@ MonoBehaviour:
   soccerBallDamage: 3
   traphomeMidDamage: 4
   bladeDamage: 5
+  punchtrapDamage: 2
 --- !u!1001 &456722090
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -9735,6 +9738,7 @@ MonoBehaviour:
   soccerBallDamage: 3
   traphomeMidDamage: 4
   bladeDamage: 5
+  punchtrapDamage: 2
 --- !u!1001 &613770759
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -9757,19 +9761,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4994389317069445496, guid: 7360e5f70040bd54881bb6c185dceb5b, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: 8.28
       objectReference: {fileID: 0}
     - target: {fileID: 4994389317069445496, guid: 7360e5f70040bd54881bb6c185dceb5b, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.82
+      value: -0.8
       objectReference: {fileID: 0}
     - target: {fileID: 4994389317069445496, guid: 7360e5f70040bd54881bb6c185dceb5b, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -0.84
+      value: 399.25
       objectReference: {fileID: 0}
     - target: {fileID: 4994389317069445496, guid: 7360e5f70040bd54881bb6c185dceb5b, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.999962
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4994389317069445496, guid: 7360e5f70040bd54881bb6c185dceb5b, type: 3}
       propertyPath: m_LocalRotation.x
@@ -9777,7 +9781,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4994389317069445496, guid: 7360e5f70040bd54881bb6c185dceb5b, type: 3}
       propertyPath: m_LocalRotation.y
-      value: -0.008726465
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4994389317069445496, guid: 7360e5f70040bd54881bb6c185dceb5b, type: 3}
       propertyPath: m_LocalRotation.z
@@ -9789,7 +9793,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4994389317069445496, guid: 7360e5f70040bd54881bb6c185dceb5b, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
-      value: -1
+      value: 180
       objectReference: {fileID: 0}
     - target: {fileID: 4994389317069445496, guid: 7360e5f70040bd54881bb6c185dceb5b, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
@@ -10190,6 +10194,7 @@ MonoBehaviour:
   soccerBallDamage: 3
   traphomeMidDamage: 4
   bladeDamage: 5
+  punchtrapDamage: 2
 --- !u!1 &649398681
 GameObject:
   m_ObjectHideFlags: 0
@@ -10297,13 +10302,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 649398681}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.7071068, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: 3.348, y: 0.167, z: -7.803}
+  m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: 3.348, y: 0.167, z: -10.103003}
   m_LocalScale: {x: 0.155883, y: 0.11808788, z: 0.09618556}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: -90, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 90, z: 0}
 --- !u!1001 &652025460
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -11828,13 +11833,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 714800428}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.05566372, y: -0.7206105, z: 0.053225752, w: 0.68904936}
-  m_LocalPosition: {x: 15.708, y: 3.799, z: -7.426}
+  m_LocalRotation: {x: 0.0769258, y: 0.0031391042, z: -0.003693195, w: 0.9970251}
+  m_LocalPosition: {x: -101.79711, y: 2.605, z: -107.39804}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 8.825, y: -92.596, z: -0.399}
+  m_LocalEulerAnglesHint: {x: 8.825, y: 0.33, z: -0.399}
 --- !u!114 &714800432
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11892,8 +11897,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CameraFollow
   player: {fileID: 1192011267}
-  offset: {x: 7.98, y: 3.68, z: -0.13}
-  lookAhead: {x: 0.78, y: 1.48, z: -0.23}
+  offset: {x: 0.18, y: 4.65, z: -2.15}
+  lookAhead: {x: 0.12, y: 2.39, z: -0.02}
   smoothSpeed: 5
 --- !u!1001 &723745979
 PrefabInstance:
@@ -12945,7 +12950,7 @@ Transform:
   m_GameObject: {fileID: 776214407}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: -2.300003}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -14436,8 +14441,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 845089310}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.7071068, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: 9.11497, y: 1.99424, z: -7.40611}
+  m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: 9.11497, y: 1.99424, z: -9.706113}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -14454,7 +14459,7 @@ Transform:
   - {fileID: 864118898}
   - {fileID: 1851265131}
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: -90, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 90, z: 0}
 --- !u!1001 &847904515
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -14899,6 +14904,7 @@ MonoBehaviour:
   soccerBallDamage: 3
   traphomeMidDamage: 4
   bladeDamage: 5
+  punchtrapDamage: 2
 --- !u!1001 &890978966
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -16566,7 +16572,7 @@ Transform:
   m_GameObject: {fileID: 980775148}
   serializedVersion: 2
   m_LocalRotation: {x: 0.40821788, y: -0.23456968, z: 0.10938163, w: 0.8754261}
-  m_LocalPosition: {x: 0, y: 3, z: 0}
+  m_LocalPosition: {x: 0, y: 3, z: -2.300003}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -17790,6 +17796,7 @@ MonoBehaviour:
   soccerBallDamage: 3
   traphomeMidDamage: 4
   bladeDamage: 5
+  punchtrapDamage: 2
 --- !u!1001 &1047112758
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -18434,6 +18441,7 @@ MonoBehaviour:
   soccerBallDamage: 3
   traphomeMidDamage: 4
   bladeDamage: 5
+  punchtrapDamage: 2
 --- !u!1001 &1111739301
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -18831,7 +18839,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1539559681624487487, guid: cee6445a0834e5c49b32d07114cfdbaa, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 8.49
+      value: 6.1899967
       objectReference: {fileID: 0}
     - target: {fileID: 1539559681624487487, guid: cee6445a0834e5c49b32d07114cfdbaa, type: 3}
       propertyPath: m_LocalRotation.w
@@ -18843,7 +18851,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1539559681624487487, guid: cee6445a0834e5c49b32d07114cfdbaa, type: 3}
       propertyPath: m_LocalRotation.y
-      value: -0.7071068
+      value: 0.7071068
       objectReference: {fileID: 0}
     - target: {fileID: 1539559681624487487, guid: cee6445a0834e5c49b32d07114cfdbaa, type: 3}
       propertyPath: m_LocalRotation.z
@@ -18855,7 +18863,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1539559681624487487, guid: cee6445a0834e5c49b32d07114cfdbaa, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
-      value: -90
+      value: 90
       objectReference: {fileID: 0}
     - target: {fileID: 1539559681624487487, guid: cee6445a0834e5c49b32d07114cfdbaa, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
@@ -19756,6 +19764,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CrowdManager
   playerPrefab: {fileID: 613770760}
+  gameOverPanel: {fileID: 0}
   spacing: 1
   minimumRadius: 0.8
   blendSpeed: 10
@@ -19769,14 +19778,14 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1192011262}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.7071068, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: 8.45, y: 0.41, z: -7.1}
+  m_LocalRotation: {x: 0, y: -0.9997986, z: 0, w: 0.020070074}
+  m_LocalPosition: {x: -89.8, y: 0.41, z: 95.2}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 613770761}
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: -90, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -177.7, z: 0}
 --- !u!1001 &1198751470
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -24388,6 +24397,7 @@ MonoBehaviour:
   soccerBallDamage: 3
   traphomeMidDamage: 4
   bladeDamage: 5
+  punchtrapDamage: 2
 --- !u!1001 &1475814740
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -24993,7 +25003,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1539559681624487487, guid: cee6445a0834e5c49b32d07114cfdbaa, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 8.19
+      value: 5.8899965
       objectReference: {fileID: 0}
     - target: {fileID: 1539559681624487487, guid: cee6445a0834e5c49b32d07114cfdbaa, type: 3}
       propertyPath: m_LocalRotation.w
@@ -25005,7 +25015,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1539559681624487487, guid: cee6445a0834e5c49b32d07114cfdbaa, type: 3}
       propertyPath: m_LocalRotation.y
-      value: -0.7071068
+      value: 0.7071068
       objectReference: {fileID: 0}
     - target: {fileID: 1539559681624487487, guid: cee6445a0834e5c49b32d07114cfdbaa, type: 3}
       propertyPath: m_LocalRotation.z
@@ -25017,7 +25027,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1539559681624487487, guid: cee6445a0834e5c49b32d07114cfdbaa, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
-      value: -90
+      value: 90
       objectReference: {fileID: 0}
     - target: {fileID: 1539559681624487487, guid: cee6445a0834e5c49b32d07114cfdbaa, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
@@ -25709,6 +25719,7 @@ MonoBehaviour:
   soccerBallDamage: 3
   traphomeMidDamage: 4
   bladeDamage: 5
+  punchtrapDamage: 2
 --- !u!1001 &1573757039
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -27094,8 +27105,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1676856780}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.7071068, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: -147.9766, y: -0.0076, z: -7.39894}
+  m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: -147.9766, y: -0.0076, z: -9.698943}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -27114,7 +27125,7 @@ Transform:
   - {fileID: 189592675}
   - {fileID: 612330413}
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: -90, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 90, z: 0}
 --- !u!1001 &1682160971
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -27873,8 +27884,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1714952344}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.7071068, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: -95.15255, y: 4.62379, z: -0.482}
+  m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: -95.15255, y: 4.62379, z: -2.782003}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -28267,7 +28278,7 @@ Transform:
   - {fileID: 659120281}
   - {fileID: 1516938202}
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: -90, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 90, z: 0}
 --- !u!1001 &1717894194
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -28995,7 +29006,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3725707468629907753, guid: 3d9200d81175a46c89f8c1b896927fb5, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -7.1893964
+      value: -9.489399
       objectReference: {fileID: 0}
     - target: {fileID: 3725707468629907753, guid: 3d9200d81175a46c89f8c1b896927fb5, type: 3}
       propertyPath: m_LocalRotation.w
@@ -29007,7 +29018,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3725707468629907753, guid: 3d9200d81175a46c89f8c1b896927fb5, type: 3}
       propertyPath: m_LocalRotation.y
-      value: -0.7071068
+      value: 0.7071068
       objectReference: {fileID: 0}
     - target: {fileID: 3725707468629907753, guid: 3d9200d81175a46c89f8c1b896927fb5, type: 3}
       propertyPath: m_LocalRotation.z
@@ -29019,7 +29030,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3725707468629907753, guid: 3d9200d81175a46c89f8c1b896927fb5, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
-      value: -90
+      value: 90
       objectReference: {fileID: 0}
     - target: {fileID: 3725707468629907753, guid: 3d9200d81175a46c89f8c1b896927fb5, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
@@ -32115,6 +32126,7 @@ MonoBehaviour:
   soccerBallDamage: 3
   traphomeMidDamage: 4
   bladeDamage: 5
+  punchtrapDamage: 2
 --- !u!1001 &1950505599
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -33406,6 +33418,7 @@ MonoBehaviour:
   soccerBallDamage: 3
   traphomeMidDamage: 4
   bladeDamage: 5
+  punchtrapDamage: 2
 --- !u!1001 &2042268654
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -33599,6 +33612,7 @@ MonoBehaviour:
   soccerBallDamage: 3
   traphomeMidDamage: 4
   bladeDamage: 5
+  punchtrapDamage: 2
 --- !u!1 &2047598344 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 1863951177994420, guid: 56ba4d3d8b4cefa43b3711410ea1ecd0, type: 3}
@@ -33624,6 +33638,7 @@ MonoBehaviour:
   soccerBallDamage: 3
   traphomeMidDamage: 4
   bladeDamage: 5
+  punchtrapDamage: 2
 --- !u!1001 &2049923316
 PrefabInstance:
   m_ObjectHideFlags: 0

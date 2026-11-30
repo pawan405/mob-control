@@ -1,5 +1,4 @@
 
-
 using UnityEngine;
 
 public class GateController : MonoBehaviour
@@ -33,6 +32,12 @@ public class GateController : MonoBehaviour
 
         activated = true;
 
+        // Disable gate colliders
+        foreach (Collider col in GetComponentsInChildren<Collider>())
+        {
+            col.enabled = false;
+        }
+
         int before = crowd.CurrentCount;
 
         switch (gateType)
@@ -55,7 +60,8 @@ public class GateController : MonoBehaviour
         }
 
         Debug.Log(
-            "Gate: " + gateType +
+            "Gate: " + gameObject.name +
+            " | ID: " + GetEntityId()+
             " | Before: " + before +
             " | After: " + crowd.CurrentCount
         );
