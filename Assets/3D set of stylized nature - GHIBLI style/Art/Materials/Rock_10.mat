@@ -184,6 +184,7 @@ Material:
     - _Use_Red_Layer: 1
     - _Use_Slope: 1
     - _Use_Unique_Layer: 1
+    - _XRMotionVectorsPass: 1
     - _ZL_Tilling: 0.1
     - _Zero_Tilling: 0.1
     m_Colors:
