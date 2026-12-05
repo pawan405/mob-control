@@ -1,8 +1,11 @@
 {
   "dependencies": {
+    "com.unity.ads": "4.19.0",
     "com.unity.ai.assistant": "2.20.0-pre.2",
     "com.unity.ai.inference": "2.6.1",
     "com.unity.ai.navigation": "2.0.15",
+    "com.unity.analytics": "3.8.2",
+    "com.unity.cinemachine": "6.6.0",
     "com.unity.collab-proxy": "2.13.6",
     "com.unity.device-simulator.devices": "1.0.1",
     "com.unity.formats.fbx": "5.1.7",
@@ -12,6 +15,8 @@
     "com.unity.inputsystem": "1.20.0",
     "com.unity.multiplayer.center": "2.0.1",
     "com.unity.pipeline": "0.8.0-exp.1",
+    "com.unity.postprocessing": "3.5.4",
+    "com.unity.purchasing": "4.15.0",
     "com.unity.recorder": "5.1.7",
     "com.unity.render-pipelines.universal": "17.6.0",
     "com.unity.test-framework": "1.8.0",
