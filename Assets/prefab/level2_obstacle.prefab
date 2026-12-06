@@ -10,7 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3350680535332110264}
   m_Layer: 0
-  m_Name: Obstacle
+  m_Name: level2_obstacle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
