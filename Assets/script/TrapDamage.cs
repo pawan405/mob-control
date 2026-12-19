@@ -33,6 +33,20 @@ public class TrapDamage : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
+        if (trapType == TrapType.Hammer)
+        {
+            CrowdManager owner = other.GetComponentInParent<CrowdManager>();
+            if (owner == null) return;
+
+            Transform runner = other.transform;
+            while (runner != owner.transform && runner.parent != owner.transform)
+                runner = runner.parent;
+
+            if (runner != owner.transform)
+                owner.RemoveHitRunner(runner.gameObject);
+            return;
+        }
+
         if (alreadyHit)
             return;
 
@@ -54,9 +68,6 @@ public class TrapDamage : MonoBehaviour
                 RotatingSaw(crowd);
                 break;
 
-            case TrapType.Hammer:
-                Hammer(crowd);
-                break;
 
             case TrapType.PressTrap:
                 PressTrap(crowd);
@@ -78,6 +89,26 @@ public class TrapDamage : MonoBehaviour
         }
     }
 
+
+    //trying
+    public int Damage
+    {
+        get
+        {
+            switch (trapType)
+            {
+                case TrapType.Bomb: return bombDamage;
+                case TrapType.RotatingSaw: return sawDamage;
+                case TrapType.Hammer: return hammerDamage;
+                case TrapType.PressTrap: return pressDamage;
+                case TrapType.SoccerBall: return soccerBallDamage;
+                case TrapType.TraphomeMid: return traphomeMidDamage;
+                case TrapType.Blade: return bladeDamage;
+                case TrapType.Punchtrap: return punchtrapDamage;
+                default: return 0;
+            }
+        }
+    }
     // Bomb
     private void Bomb(CrowdManager crowd)
     {
@@ -96,13 +127,6 @@ public class TrapDamage : MonoBehaviour
         Debug.Log("Saw Damage: " + sawDamage);
     }
 
-    // Hammer
-    private void Hammer(CrowdManager crowd)
-    {
-        crowd.RemovePlayers(hammerDamage);
-
-        Debug.Log("Hammer Damage: " + hammerDamage);
-    }
 
     // Press Trap
     private void PressTrap(CrowdManager crowd)

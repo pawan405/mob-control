@@ -20,16 +20,9 @@ public class BossCollision : MonoBehaviour
         if (player == null)
             return;
 
-        Transform playerRoot = player.transform;
-
-        // Count active player characters
-        int playerCount = 0;
-
-        foreach (Transform child in playerRoot)
-        {
-            if (child.gameObject.activeInHierarchy)
-                playerCount++;
-        }
+        CrowdManager crowd = player.GetComponent<CrowdManager>();
+        if (crowd == null) return;
+        int playerCount = crowd.CurrentCount;
 
         Debug.Log("Player Count: " + playerCount);
         Debug.Log("Required Players: " + requiredPlayers);
@@ -42,20 +35,7 @@ public class BossCollision : MonoBehaviour
             int remainingPlayers =
                 playerCount - requiredPlayers;
 
-            // Remove players used to defeat boss
-            int removed = 0;
-
-            for (int i = playerRoot.childCount - 1;
-                 i >= 0 && removed < requiredPlayers; i--)
-            {
-                Transform child = playerRoot.GetChild(i);
-
-                if (child.gameObject.activeInHierarchy)
-                {
-                    Destroy(child.gameObject);
-                    removed++;
-                }
-            }
+            crowd.RemovePlayers(requiredPlayers);
 
             Debug.Log("BOSS DEFEATED!");
             Debug.Log("Remaining Players: " + remainingPlayers);
