@@ -80,6 +80,24 @@ public class CrowdManager : MonoBehaviour
             StartCoroutine(PrewarmRunners());
         }
         RegisterExistingPlayers();
+        if (gameObject.scene.name == "desert 2")
+        {
+            SpikeRowDamage.Install(gameObject.scene);
+            TrapDamage.InstallCutters(gameObject.scene);
+        }
+        if (gameObject.scene.name == "Desert 1")
+        {
+            // One placed PressTrap has only the animated prefab, without a damage component.
+            foreach (var root in gameObject.scene.GetRootGameObjects())
+            foreach (var box in root.GetComponentsInChildren<BoxCollider>(true))
+            {
+                if (!box.isTrigger || box.name != "hammer main" ||
+                    box.GetComponentInParent<TrapDamage>(true)) continue;
+                var press = box.transform.parent;
+                while (press && !press.name.StartsWith("PressTrap")) press = press.parent;
+                if (press) press.gameObject.AddComponent<TrapDamage>().trapType = TrapDamage.TrapType.PressTrap;
+            }
+        }
         if (gameObject.scene.name == "desert")
         {
             foreach (var root in gameObject.scene.GetRootGameObjects())
@@ -189,6 +207,24 @@ public class CrowdManager : MonoBehaviour
 
         Debug.Log("Players after adding: " + CurrentCount);
     }
+    internal GameObject ClosestActiveRunner(Vector3 origin)
+    {
+        GameObject closest = null;
+        float best = float.PositiveInfinity;
+        foreach (var runner in players)
+        {
+            if (!runner || !runner.activeInHierarchy) continue;
+            float distance = (runner.transform.position - origin).sqrMagnitude;
+            if (distance >= best) continue;
+            closest = runner;
+            best = distance;
+        }
+        return closest;
+    }
+
+    internal bool IsActiveRunner(GameObject runner) =>
+        runner && runner.activeInHierarchy && players.Contains(runner);
+
     public void RemoveHitRunner(GameObject runner)
     {
         if (gameOver || runner == null || !players.Remove(runner))
@@ -254,6 +290,70 @@ public class CrowdManager : MonoBehaviour
             elapsed += gameOver ? Time.unscaledDeltaTime : Time.deltaTime;
         }
         if (!runner) yield break;
+        ReturnHitRunner(runner);
+        foreach (var animator in paused) animator.enabled = true;
+    }
+
+    internal bool CutRunners(GameObject first, int damage)
+    {
+        if (gameOver || damage <= 0 || !IsActiveRunner(first)) return false;
+        Vector3 impact = first.transform.position;
+        var runner = first;
+        for (int i = 0; i < damage && runner; i++)
+        {
+            players.Remove(runner);
+            targets.Remove(runner);
+            velocities.Remove(runner);
+            runner.transform.SetParent(null, true);
+            StartCoroutine(CutterSpin(runner, i));
+            if (i + 1 < damage) runner = ClosestActiveRunner(impact);
+        }
+        formationDirty = true;
+        UpdatePlayerCountUI(true);
+        return true;
+    }
+
+    private System.Collections.IEnumerator CutterSpin(GameObject runner, int index)
+    {
+        var body = runner.transform;
+        Vector3 start = body.position;
+        Vector3 scale = body.localScale;
+        Quaternion pose = body.rotation;
+        float side = index % 2 == 0 ? 1f : -1f;
+        Vector3 travel = transform.right * (side * (1.2f + 0.3f * (index % 3))) - transform.forward * 0.65f;
+        Vector3 axis = transform.forward * -side;
+        var paused = new List<Animator>();
+        foreach (var animator in runner.GetComponentsInChildren<Animator>())
+        {
+            if (!animator.enabled) continue;
+            animator.enabled = false;
+            paused.Add(animator);
+        }
+        float duration = 0.36f + 0.045f * (index % 3);
+        float elapsed = 0f;
+        while (runner && elapsed < duration)
+        {
+            float t = elapsed / duration;
+            body.SetPositionAndRotation(start + travel * t + Vector3.up * (3.6f * t - 2.8f * t * t),
+                Quaternion.AngleAxis(300f * t, axis) * pose);
+            body.localScale = scale * (1f - Mathf.SmoothStep(0f, 0.85f, Mathf.InverseLerp(0.6f, 1f, t)));
+            yield return null;
+            elapsed += gameOver ? Time.unscaledDeltaTime : Time.deltaTime;
+        }
+        if (!runner) yield break;
+        var fx = EnemyBunchCollision.CreateBurstSystem(18);
+        for (int j = 0; j < 18; j++)
+        {
+            fx.Emit(new ParticleSystem.EmitParams
+            {
+                position = body.position + UnityEngine.Random.insideUnitSphere * 0.15f,
+                velocity = UnityEngine.Random.onUnitSphere * 2.6f + Vector3.up * 1.7f + travel,
+                startColor = Color.Lerp(new Color(0.02f, 0.3f, 1f), Color.cyan, UnityEngine.Random.value),
+                startLifetime = UnityEngine.Random.Range(0.25f, 0.48f),
+                startSize = UnityEngine.Random.Range(0.09f, 0.22f)
+            }, 1);
+        }
+        body.localScale = scale;
         ReturnHitRunner(runner);
         foreach (var animator in paused) animator.enabled = true;
     }
