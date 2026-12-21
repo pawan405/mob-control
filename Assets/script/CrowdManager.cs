@@ -9,6 +9,8 @@ public class CrowdManager : MonoBehaviour
     public GameObject playerPrefab;
     [SerializeField] private GameObject gameOverPanel;
     [Min(0)] public int prewarmCount = 90;
+    [Min(1)] public int runnersPerFrame = 3;
+    private bool formationDirty;
     private Transform poolRoot;
     private readonly Stack<GameObject> inactiveRunners = new Stack<GameObject>();
     private readonly Dictionary<GameObject, Animator[]> runnerAnimators = new Dictionary<GameObject, Animator[]>();
@@ -53,8 +55,7 @@ public class CrowdManager : MonoBehaviour
 
     private void Start()
     {
-        handlesGameOver = gameOverPanel != null || gameObject.scene.name == "0 (1)";
-        if (handlesGameOver && gameOverPanel == null)
+        if (gameOverPanel == null)
         {
             foreach (GameObject root in gameObject.scene.GetRootGameObjects())
             {
@@ -69,21 +70,50 @@ public class CrowdManager : MonoBehaviour
                 if (gameOverPanel != null) break;
             }
         }
+        handlesGameOver = gameOverPanel != null || gameObject.scene.name == "0 (1)" || gameObject.scene.name == "desert";
         if (gameOverPanel != null) gameOverPanel.SetActive(false);
         poolRoot = new GameObject("RunnerPool").transform;
         poolRoot.SetParent(transform, false);
         poolRoot.gameObject.SetActive(false);
         if (playerPrefab != null)
         {
-            for (int i = 0; i < prewarmCount; i++)
-                inactiveRunners.Push(CreateRunner());
+            StartCoroutine(PrewarmRunners());
         }
         RegisterExistingPlayers();
+        if (gameObject.scene.name == "desert")
+        {
+            foreach (var root in gameObject.scene.GetRootGameObjects())
+            foreach (var obstacle in root.GetComponentsInChildren<Collider>(true))
+            {
+                for (var node = obstacle.transform; node != null; node = node.parent)
+                {
+                    if (!node.name.StartsWith("EA04_Env_Tree_Root_01c_PRE") &&
+                        !node.name.StartsWith("EA04_Env_Rocks_")) continue;
+                    if (!obstacle.GetComponent<RunnerTrip>())
+                        obstacle.gameObject.AddComponent<RunnerTrip>();
+                    break;
+                }
+            }
+        }
         ArrangeFormation();
 
         UpdatePlayerCountUI();
 
         Debug.Log("Blob Crowd Started: " + CurrentCount);
+    }
+
+    private System.Collections.IEnumerator PrewarmRunners()
+    {
+        int remaining = prewarmCount;
+        while (remaining > 0)
+        {
+            yield return null;
+            if (gameOver || !playerPrefab) yield break;
+            int batch = Mathf.Min(remaining, Mathf.Max(1, runnersPerFrame));
+            for (int i = 0; i < batch; i++)
+                inactiveRunners.Push(CreateRunner());
+            remaining -= batch;
+        }
     }
 
     private void Update()
@@ -92,6 +122,7 @@ public class CrowdManager : MonoBehaviour
         // Enemy and boss collisions can destroy members directly.
         if (handlesGameOver && CurrentCount != displayedCount)
             UpdatePlayerCountUI();
+        if (formationDirty) ArrangeFormation();
         MovePlayersIntoFormation();
     }
 
@@ -167,19 +198,76 @@ public class CrowdManager : MonoBehaviour
         velocities.Remove(runner);
 
         ReturnHitRunner(runner);
-        ArrangeFormation();
+        formationDirty = true;
         UpdatePlayerCountUI();
     }
 
-    public void KickRunner(GameObject runner, Vector3 origin)
+    public void BlastRunners(Vector3 origin, int damage)
+    {
+        int count = Mathf.Min(damage, CurrentCount);
+        for (int i = 0; i < count; i++)
+        {
+            GameObject closest = null;
+            float best = float.PositiveInfinity;
+            foreach (var runner in players)
+            {
+                float distance = (runner.transform.position - origin).sqrMagnitude;
+                if (distance >= best) continue;
+                best = distance;
+                closest = runner;
+            }
+            if (!closest || !KickRunner(closest, origin)) break;
+        }
+    }
+
+    public void TripRunner(GameObject runner)
     {
         if (gameOver || !players.Remove(runner)) return;
         targets.Remove(runner);
         velocities.Remove(runner);
         runner.transform.SetParent(null, true);
+        formationDirty = true;
+        StartCoroutine(FallInPlace(runner));
+        UpdatePlayerCountUI(true);
+    }
+
+    private System.Collections.IEnumerator FallInPlace(GameObject runner)
+    {
+        var paused = new List<Animator>();
+        foreach (var animator in runner.GetComponentsInChildren<Animator>())
+        {
+            if (!animator.enabled) continue;
+            paused.Add(animator);
+            animator.enabled = false;
+        }
+        Transform body = runner.transform;
+        Vector3 start = body.position;
+        Quaternion pose = body.rotation;
+        float elapsed = 0f;
+        while (elapsed < 1.4f && runner)
+        {
+            float t = Mathf.Clamp01(elapsed / 0.42f);
+            float fall = t * t;
+            body.SetPositionAndRotation(start + Vector3.up * (0.2f * fall),
+                pose * Quaternion.Euler(-88f * fall, 0f, 0f));
+            yield return null;
+            elapsed += gameOver ? Time.unscaledDeltaTime : Time.deltaTime;
+        }
+        if (!runner) yield break;
+        ReturnHitRunner(runner);
+        foreach (var animator in paused) animator.enabled = true;
+    }
+
+    public bool KickRunner(GameObject runner, Vector3 origin)
+    {
+        if (gameOver || !players.Remove(runner)) return false;
+        targets.Remove(runner);
+        velocities.Remove(runner);
+        runner.transform.SetParent(null, true);
         StartCoroutine(FlyOut(runner, origin));
-        ArrangeFormation();
-        UpdatePlayerCountUI();
+        formationDirty = true;
+        UpdatePlayerCountUI(true);
+        return true;
     }
 
     private System.Collections.IEnumerator FlyOut(GameObject runner, Vector3 origin)
@@ -277,7 +365,7 @@ public class CrowdManager : MonoBehaviour
     }
 
     // UPDATE UI COUNTER
-    private void UpdatePlayerCountUI()
+    private void UpdatePlayerCountUI(bool kicked = false)
     {
         displayedCount = CurrentCount;
         if (PlayerCountManager.Instance != null)
@@ -292,14 +380,31 @@ public class CrowdManager : MonoBehaviour
         if (!handlesGameOver || displayedCount != 0 || gameOver) return;
         gameOver = true;
         if (TryGetComponent(out PlayerControl movement)) movement.enabled = false;
+        Time.timeScale = 0f;
+        if (kicked)
+            StartCoroutine(ShowAfterImpact());
+        else
+            ShowGameOver();
+    }
+
+    private System.Collections.IEnumerator ShowAfterImpact()
+    {
+        yield return new WaitForSecondsRealtime(0.8f);
+        ShowGameOver();
+    }
+
+    private bool showFallback;
+
+    private void ShowGameOver()
+    {
+        showFallback = true;
         if (gameOverRoot != null) gameOverRoot.gameObject.SetActive(true);
         if (gameOverPanel != null) gameOverPanel.SetActive(true);
-        Time.timeScale = 0f;
     }
 
     private void OnGUI()
     {
-        if (!gameOver || (gameOverPanel != null && gameOverPanel.activeInHierarchy)) return;
+        if (!showFallback || (gameOverPanel != null && gameOverPanel.activeInHierarchy)) return;
         var box = new Rect((Screen.width - 220) / 2f, (Screen.height - 100) / 2f, 220, 100);
         GUI.Box(box, "Game Over");
         if (GUI.Button(new Rect(box.x + 40, box.y + 45, 140, 35), "Restart"))
@@ -317,6 +422,7 @@ public class CrowdManager : MonoBehaviour
     // ARRANGE CROWD FORMATION
     public void ArrangeFormation()
     {
+        formationDirty = false;
         players.RemoveAll(p => p == null);
 
         targets.Clear();
@@ -373,7 +479,7 @@ public class CrowdManager : MonoBehaviour
 
             foreach (Vector3 used in usedPositions)
             {
-                if (Vector3.Distance(candidate, used) < spacing)
+                if ((candidate - used).sqrMagnitude < spacing * spacing)
                 {
                     positionAvailable = false;
                     break;
@@ -401,12 +507,10 @@ public class CrowdManager : MonoBehaviour
     {
         foreach (GameObject player in players)
         {
-            if (player == null || !targets.ContainsKey(player))
+            if (player == null || !targets.TryGetValue(player, out Vector3 target))
                 continue;
 
             Transform playerTransform = player.transform;
-
-            Vector3 target = targets[player];
 
             Vector3 velocity = velocities[player];
 
@@ -422,3 +526,4 @@ public class CrowdManager : MonoBehaviour
         }
     }
 }
+

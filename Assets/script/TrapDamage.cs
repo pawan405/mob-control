@@ -1,4 +1,6 @@
 
+using System;
+//using System.Diagnostics;
 using UnityEngine;
 
 public class TrapDamage : MonoBehaviour
@@ -29,10 +31,74 @@ public class TrapDamage : MonoBehaviour
     public int bladeDamage = 5;
     public int punchtrapDamage = 2;
 
+    [Header("One-way runner camera")]
+    [SerializeField] private bool disableBehindCamera = true;
+    [SerializeField, Min(0f)] private float behindMargin = 2f;
+    private Camera gameplayCamera;
+    private Renderer[] trapRenderers;
+    private Collider[] trapColliders;
+    private TrapDamage triggerOwner;
+
+    private void Start()
+    {
+        if (triggerOwner != null) return;
+        if (gameObject.scene.name == "desert" &&
+            (trapType == TrapType.Hammer || trapType == TrapType.PressTrap))
+        {
+            // The moving hitboxes are children of the configured trap.
+            foreach (var hitbox in GetComponentsInChildren<Collider>(true))
+            {
+                if (!hitbox.isTrigger || hitbox.transform == transform ||
+                    hitbox.GetComponentInParent<TrapDamage>(true) != this) continue;
+                var relay = hitbox.gameObject.AddComponent<TrapDamage>();
+                relay.triggerOwner = this;
+                relay.trapType = trapType;
+            }
+        }
+        if (!disableBehindCamera) return;
+        gameplayCamera = Camera.main;
+        trapRenderers = GetComponentsInChildren<Renderer>(true);
+        trapColliders = GetComponentsInChildren<Collider>(true);
+        InvokeRepeating(nameof(CheckBehindCamera), UnityEngine.Random.Range(0.1f, 0.3f), 0.3f);
+    }
+
+    private void CheckBehindCamera()
+    {
+        if (!disableBehindCamera) return;
+        if (!gameplayCamera || !gameplayCamera.isActiveAndEnabled)
+            gameplayCamera = Camera.main;
+        if (!gameplayCamera) return;
+
+        Transform view = gameplayCamera.transform;
+        // Ignore camera pitch so objects above the track stay active.
+        Vector3 forward = Vector3.ProjectOnPlane(view.forward, Vector3.up).normalized;
+        if (forward.sqrMagnitude < 0.01f) return;
+        Plane cutoff = new Plane(forward, view.position - forward * behindMargin);
+        if (cutoff.GetDistanceToPoint(transform.position) >= 0f) return;
+
+        Bounds bounds = new Bounds(transform.position, Vector3.zero);
+        foreach (Renderer part in trapRenderers)
+            if (part && part.enabled && part.gameObject.activeInHierarchy)
+                bounds.Encapsulate(part.bounds);
+        foreach (Collider part in trapColliders)
+            if (part && part.enabled && part.gameObject.activeInHierarchy)
+                bounds.Encapsulate(part.bounds);
+
+        Vector3 extent = bounds.extents;
+        float reach = Mathf.Abs(forward.x) * extent.x + Mathf.Abs(forward.z) * extent.z;
+        if (cutoff.GetDistanceToPoint(bounds.center) + reach < 0f)
+            gameObject.SetActive(false);
+    }
+
     private bool alreadyHit = false;
 
     private void OnTriggerEnter(Collider other)
     {
+        if (triggerOwner != null)
+        {
+            if (triggerOwner.isActiveAndEnabled) triggerOwner.OnTriggerEnter(other);
+            return;
+        }
         if (trapType == TrapType.Hammer)
         {
             CrowdManager owner = other.GetComponentInParent<CrowdManager>();
@@ -112,7 +178,26 @@ public class TrapDamage : MonoBehaviour
     // Bomb
     private void Bomb(CrowdManager crowd)
     {
-        crowd.RemovePlayers(bombDamage);
+        if (gameObject.scene.name == "desert")
+        {
+            Vector3 center = transform.position + Vector3.up * 0.35f;
+            var fx = EnemyBunchCollision.CreateBurstSystem(36);
+            for (int i = 0; i < 36; i++)
+            {
+                Vector3 direction = UnityEngine.Random.onUnitSphere;
+                direction.y = Mathf.Abs(direction.y) + 0.2f;
+                fx.Emit(new ParticleSystem.EmitParams
+                {
+                    position = center,
+                    velocity = direction * UnityEngine.Random.Range(2f, 6f),
+                    startLifetime = UnityEngine.Random.Range(0.25f, 0.6f),
+                    startSize = UnityEngine.Random.Range(0.12f, 0.38f),
+                    startColor = Color.Lerp(new Color(1f, 0.18f, 0f), Color.yellow, UnityEngine.Random.value)
+                }, 1);
+            }
+            crowd.BlastRunners(center, bombDamage);
+        }
+        else crowd.RemovePlayers(bombDamage);
 
         Debug.Log("Bomb Damage: " + bombDamage);
 
@@ -156,3 +241,4 @@ public class TrapDamage : MonoBehaviour
         Debug.Log("Punch Trap Damage: " + punchtrapDamage);
     }
 }
+
