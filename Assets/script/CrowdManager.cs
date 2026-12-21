@@ -8,6 +8,10 @@ public class CrowdManager : MonoBehaviour
     [Header("Player Settings")]
     public GameObject playerPrefab;
     [SerializeField] private GameObject gameOverPanel;
+    [Min(0)] public int prewarmCount = 90;
+    private Transform poolRoot;
+    private readonly Stack<GameObject> inactiveRunners = new Stack<GameObject>();
+    private readonly Dictionary<GameObject, Animator[]> runnerAnimators = new Dictionary<GameObject, Animator[]>();
     private Transform gameOverRoot;
     private bool handlesGameOver;
     private bool gameOver;
@@ -66,6 +70,14 @@ public class CrowdManager : MonoBehaviour
             }
         }
         if (gameOverPanel != null) gameOverPanel.SetActive(false);
+        poolRoot = new GameObject("RunnerPool").transform;
+        poolRoot.SetParent(transform, false);
+        poolRoot.gameObject.SetActive(false);
+        if (playerPrefab != null)
+        {
+            for (int i = 0; i < prewarmCount; i++)
+                inactiveRunners.Push(CreateRunner());
+        }
         RegisterExistingPlayers();
         ArrangeFormation();
 
@@ -89,11 +101,20 @@ public class CrowdManager : MonoBehaviour
 
         foreach (Transform child in transform)
         {
-            if (child.CompareTag("Player"))
+            if (child.gameObject.activeSelf && child.CompareTag("Player"))
             {
                 players.Add(child.gameObject);
             }
         }
+    }
+
+    private GameObject CreateRunner()
+    {
+        GameObject runner = Instantiate(playerPrefab, poolRoot);
+        runner.SetActive(false);
+        runner.tag = "Player";
+        runnerAnimators[runner] = runner.GetComponentsInChildren<Animator>(true);
+        return runner;
     }
 
     // ADD PLAYERS
@@ -110,12 +131,10 @@ public class CrowdManager : MonoBehaviour
 
         for (int i = 0; i < amount; i++)
         {
-            GameObject newPlayer = Instantiate(
-                playerPrefab,
-                transform
-            );
-
-            newPlayer.tag = "Player";
+            GameObject newPlayer = inactiveRunners.Count > 0 ? inactiveRunners.Pop() : CreateRunner();
+            newPlayer.transform.SetParent(transform, false);
+            newPlayer.transform.localRotation = playerPrefab.transform.localRotation;
+            newPlayer.transform.localScale = playerPrefab.transform.localScale;
 
             newPlayer.transform.localPosition = new Vector3(
                 Random.Range(-0.1f, 0.1f),
@@ -123,6 +142,13 @@ public class CrowdManager : MonoBehaviour
                 Random.Range(-0.1f, 0.1f)
             );
 
+            newPlayer.SetActive(true);
+            foreach (Animator animator in runnerAnimators[newPlayer])
+            {
+                if (!animator.isActiveAndEnabled || animator.runtimeAnimatorController == null) continue;
+                animator.Rebind();
+                animator.Update(0f);
+            }
             players.Add(newPlayer);
         }
 
@@ -132,7 +158,66 @@ public class CrowdManager : MonoBehaviour
 
         Debug.Log("Players after adding: " + CurrentCount);
     }
+    public void RemoveHitRunner(GameObject runner)
+    {
+        if (gameOver || runner == null || !players.Remove(runner))
+            return;
 
+        targets.Remove(runner);
+        velocities.Remove(runner);
+
+        ReturnHitRunner(runner);
+        ArrangeFormation();
+        UpdatePlayerCountUI();
+    }
+
+    public void KickRunner(GameObject runner, Vector3 origin)
+    {
+        if (gameOver || !players.Remove(runner)) return;
+        targets.Remove(runner);
+        velocities.Remove(runner);
+        runner.transform.SetParent(null, true);
+        StartCoroutine(FlyOut(runner, origin));
+        ArrangeFormation();
+        UpdatePlayerCountUI();
+    }
+
+    private System.Collections.IEnumerator FlyOut(GameObject runner, Vector3 origin)
+    {
+        Transform body = runner.transform;
+        Vector3 start = body.position;
+        Vector3 away = Vector3.ProjectOnPlane(start - origin, Vector3.up).normalized;
+        if (away.sqrMagnitude < 0.01f) away = -transform.forward;
+        Quaternion pose = body.rotation;
+        Vector3 tumbleAxis = Vector3.Cross(Vector3.up, away);
+        Animator[] animators = runner.GetComponentsInChildren<Animator>();
+        var paused = new List<Animator>();
+        foreach (var animator in animators)
+            if (animator.enabled) { animator.enabled = false; paused.Add(animator); }
+        float elapsed = 0f;
+        while (elapsed < 0.8f && runner != null)
+        {
+            float t = Mathf.Clamp01(elapsed / 0.8f);
+            body.position = start + away * (3f * t) + Vector3.up * (8f * t * (1f - t));
+            body.rotation = Quaternion.AngleAxis(210f * t, tumbleAxis) * pose;
+            yield return null;
+            elapsed += gameOver ? Time.unscaledDeltaTime : Time.deltaTime;
+        }
+        if (runner == null) yield break;
+        ReturnHitRunner(runner);
+        foreach (var animator in paused) animator.enabled = true;
+    }
+
+    private void ReturnHitRunner(GameObject runner)
+    {
+        runner.SetActive(false);
+        runner.transform.SetParent(poolRoot, false);
+
+        if (!runnerAnimators.ContainsKey(runner))
+            runnerAnimators[runner] = runner.GetComponentsInChildren<Animator>(true);
+
+        inactiveRunners.Push(runner);
+    }
     // REMOVE PLAYERS
     public void RemovePlayers(int amount)
     {
@@ -152,7 +237,11 @@ public class CrowdManager : MonoBehaviour
             {
                 targets.Remove(player);
                 velocities.Remove(player);
-                Destroy(player);
+                player.SetActive(false);
+                player.transform.SetParent(poolRoot, false);
+                if (!runnerAnimators.ContainsKey(player))
+                    runnerAnimators[player] = player.GetComponentsInChildren<Animator>(true);
+                inactiveRunners.Push(player);
             }
         }
 

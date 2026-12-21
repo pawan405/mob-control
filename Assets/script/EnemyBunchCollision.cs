@@ -20,16 +20,9 @@ public class EnemyBunchCollision : MonoBehaviour
 
         hasCollided = true;
 
-        Transform playerRoot = player.transform;
+        CrowdManager crowd = player.GetComponent<CrowdManager>();
+        if (crowd == null) return;
         Transform enemyRoot = transform;
-
-        // Get all spawned player characters
-        List<Transform> players = new List<Transform>();
-
-        foreach (Transform child in playerRoot)
-        {
-            players.Add(child);
-        }
 
         // Get all enemy characters
         List<Transform> enemies = new List<Transform>();
@@ -39,7 +32,7 @@ public class EnemyBunchCollision : MonoBehaviour
             enemies.Add(child);
         }
 
-        int playerCount = players.Count;
+        int playerCount = crowd.CurrentCount;
         int enemyCount = enemies.Count;
 
         Debug.Log("Players: " + playerCount);
@@ -47,10 +40,9 @@ public class EnemyBunchCollision : MonoBehaviour
 
         int destroyCount = Mathf.Min(playerCount, enemyCount);
 
-        // Destroy equal number from both groups
+        crowd.RemovePlayers(destroyCount);
         for (int i = 0; i < destroyCount; i++)
         {
-            Destroy(players[i].gameObject);
             Destroy(enemies[i].gameObject);
         }
 
