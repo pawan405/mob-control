@@ -1,5 +1,7 @@
 
 using System;
+using System.Runtime.CompilerServices;
+
 //using System.Diagnostics;
 using UnityEngine;
 
@@ -14,7 +16,8 @@ public class TrapDamage : MonoBehaviour
         SoccerBall,
         TraphomeMid,
         Blade,
-        Punchtrap
+        Punchtrap,
+        Cutter
 
     }
 
@@ -30,6 +33,7 @@ public class TrapDamage : MonoBehaviour
     public int traphomeMidDamage = 4;
     public int bladeDamage = 5;
     public int punchtrapDamage = 2;
+    public int cutterDamage = 3;
 
     [Header("One-way runner camera")]
     [SerializeField] private bool disableBehindCamera = true;
@@ -38,12 +42,42 @@ public class TrapDamage : MonoBehaviour
     private Renderer[] trapRenderers;
     private Collider[] trapColliders;
     private TrapDamage triggerOwner;
+    private BoxCollider hammerBox;
+    private Collider[] overlaps;
+
+    internal static void InstallCutters(UnityEngine.SceneManagement.Scene scene)
+    {
+        foreach (var root in scene.GetRootGameObjects())
+        foreach (var anim in root.GetComponentsInChildren<Animator>(true))
+        {
+            if (anim.name != "Props_1a" || !anim.TryGetComponent<MeshFilter>(out var mesh)
+                || !mesh.sharedMesh) continue;
+            if (!anim.TryGetComponent<TrapDamage>(out var damage))
+            {
+                damage = anim.gameObject.AddComponent<TrapDamage>();
+                damage.trapType = TrapType.Cutter;
+            }
+            if (damage.trapType != TrapType.Cutter) continue;
+            // Keep the trigger on the animated blade, not the stationary pedestal.
+            if (!anim.TryGetComponent<BoxCollider>(out var box))
+            {
+                box = anim.gameObject.AddComponent<BoxCollider>();
+                box.center = mesh.sharedMesh.bounds.center;
+                box.size = mesh.sharedMesh.bounds.size;
+            }
+            box.isTrigger = true;
+        }
+    }
 
     private void Start()
     {
         if (triggerOwner != null) return;
-        if (gameObject.scene.name == "desert" &&
-            (trapType == TrapType.Hammer || trapType == TrapType.PressTrap))
+        if (gameObject.scene.name == "Desert 1" && trapType == TrapType.Hammer &&
+            TryGetComponent(out hammerBox) && hammerBox.isTrigger)
+            overlaps = new Collider[32];
+
+        if ((gameObject.scene.name == "desert" || gameObject.scene.name == "Desert 1") &&
+            (trapType == TrapType.Hammer || trapType == TrapType.PressTrap || trapType == TrapType.Punchtrap))
         {
             // The moving hitboxes are children of the configured trap.
             foreach (var hitbox in GetComponentsInChildren<Collider>(true))
@@ -92,6 +126,27 @@ public class TrapDamage : MonoBehaviour
 
     private bool alreadyHit = false;
 
+    // Sample the animated hammer between physics ticks as well. Only runner
+    // capsules count, and RemoveHitRunner ignores runners already removed.
+    private void LateUpdate()
+    {
+        if (overlaps == null || !hammerBox || !hammerBox.enabled || Time.timeScale == 0f) return;
+        Vector3 center = transform.TransformPoint(hammerBox.center);
+        Vector3 half = Vector3.Scale(hammerBox.size, transform.lossyScale) * 0.5f;
+        half = new Vector3(Mathf.Abs(half.x), Mathf.Abs(half.y), Mathf.Abs(half.z));
+        int count;
+        while (true)
+        {
+            count = Physics.OverlapBoxNonAlloc(center, half, overlaps, transform.rotation,
+                Physics.AllLayers, QueryTriggerInteraction.Collide);
+            if (count < overlaps.Length) break;
+            Array.Resize(ref overlaps, overlaps.Length * 2);
+        }
+        for (int i = 0; i < count; i++)
+            if (overlaps[i] is CapsuleCollider capsule && capsule.gameObject.activeInHierarchy)
+                OnTriggerEnter(capsule);
+    }
+
     private void OnTriggerEnter(Collider other)
     {
         if (triggerOwner != null)
@@ -122,6 +177,16 @@ public class TrapDamage : MonoBehaviour
         if (crowd == null)
             return;
 
+        if (trapType == TrapType.Cutter)
+        {
+            // Ignore the crowd root collider. The first actual runner takes the hit.
+            var runner = other.transform;
+            if (runner == crowd.transform || cutterDamage <= 0) return;
+            while (runner.parent != crowd.transform) runner = runner.parent;
+            if (!crowd.IsActiveRunner(runner.gameObject)) return;
+            alreadyHit = crowd.CutRunners(runner.gameObject, cutterDamage);
+            return;
+        }
         alreadyHit = true;
 
         switch (trapType)
@@ -150,12 +215,14 @@ public class TrapDamage : MonoBehaviour
             case TrapType.Punchtrap:
                 ApplyPunch(crowd);
                 break;
-
+            
 
         }
     }
 
+    
 
+    
     //trying
     public int Damage
     {
@@ -171,6 +238,7 @@ public class TrapDamage : MonoBehaviour
                 case TrapType.TraphomeMid: return traphomeMidDamage;
                 case TrapType.Blade: return bladeDamage;
                 case TrapType.Punchtrap: return punchtrapDamage;
+                case TrapType.Cutter: return cutterDamage;
                 default: return 0;
             }
         }
@@ -178,26 +246,22 @@ public class TrapDamage : MonoBehaviour
     // Bomb
     private void Bomb(CrowdManager crowd)
     {
-        if (gameObject.scene.name == "desert")
+        Vector3 center = transform.position + Vector3.up * 0.35f;
+        var fx = EnemyBunchCollision.CreateBurstSystem(36);
+        for (int i = 0; i < 36; i++)
         {
-            Vector3 center = transform.position + Vector3.up * 0.35f;
-            var fx = EnemyBunchCollision.CreateBurstSystem(36);
-            for (int i = 0; i < 36; i++)
+            Vector3 direction = UnityEngine.Random.onUnitSphere;
+            direction.y = Mathf.Abs(direction.y) + 0.2f;
+            fx.Emit(new ParticleSystem.EmitParams
             {
-                Vector3 direction = UnityEngine.Random.onUnitSphere;
-                direction.y = Mathf.Abs(direction.y) + 0.2f;
-                fx.Emit(new ParticleSystem.EmitParams
-                {
-                    position = center,
-                    velocity = direction * UnityEngine.Random.Range(2f, 6f),
-                    startLifetime = UnityEngine.Random.Range(0.25f, 0.6f),
-                    startSize = UnityEngine.Random.Range(0.12f, 0.38f),
-                    startColor = Color.Lerp(new Color(1f, 0.18f, 0f), Color.yellow, UnityEngine.Random.value)
-                }, 1);
-            }
-            crowd.BlastRunners(center, bombDamage);
+                position = center,
+                velocity = direction * UnityEngine.Random.Range(2f, 6f),
+                startLifetime = UnityEngine.Random.Range(0.25f, 0.6f),
+                startSize = UnityEngine.Random.Range(0.12f, 0.38f),
+                startColor = Color.Lerp(new Color(1f, 0.18f, 0f), Color.yellow, UnityEngine.Random.value)
+            }, 1);
         }
-        else crowd.RemovePlayers(bombDamage);
+        crowd.BlastRunners(center, bombDamage);
 
         Debug.Log("Bomb Damage: " + bombDamage);
 

@@ -40,6 +40,18 @@ public class GateController : MonoBehaviour
 
         int before = crowd.CurrentCount;
 
+        if (gameObject.scene.name == "Desert 1")
+        {
+            for (var door = transform; door.parent; door = door.parent)
+            {
+                if (door.parent.name != "final_gate") continue;
+                foreach (var shooter in FindObjectsByType<BossGunAttack>(FindObjectsSortMode.None))
+                    if (shooter.gameObject.scene == gameObject.scene)
+                        shooter.Arm(crowd, door.position);
+                break;
+            }
+        }
+
         switch (gateType)
         {
             case GateType.Add:

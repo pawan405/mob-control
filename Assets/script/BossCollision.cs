@@ -12,6 +12,12 @@ public class BossCollision : MonoBehaviour
     private CrowdManager opponent;
     private int hitsTaken;
     public bool BossDefeated => defeated;
+    private void Awake()
+    {
+        if (gameObject.scene.name == "Desert 1" && name.StartsWith("SkullsInSombreros") &&
+            !GetComponent<BossGunAttack>())
+            gameObject.AddComponent<BossGunAttack>();
+    }
     public bool Fighting => opponent && !defeated && opponent.CurrentCount > 0;
 
     public void BeginFight(CrowdManager crowd)
