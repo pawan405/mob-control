@@ -42,6 +42,8 @@ public class TrapDamage : MonoBehaviour
     private Renderer[] trapRenderers;
     private Collider[] trapColliders;
     private TrapDamage triggerOwner;
+    private bool dungeon;
+    private bool sawBase;
     private BoxCollider hammerBox;
     private Collider[] overlaps;
 
@@ -72,6 +74,25 @@ public class TrapDamage : MonoBehaviour
     private void Start()
     {
         if (triggerOwner != null) return;
+        dungeon = gameObject.scene.name == "dungeon";
+        if (dungeon && trapType == TrapType.TraphomeMid)
+        {
+            foreach (var saw in GetComponentsInChildren<SawBlade>(true))
+            {
+                if (saw.transform == transform || !saw.TryGetComponent<MeshCollider>(out var mesh) ||
+                    !mesh.sharedMesh) continue;
+                sawBase = true;
+                if (saw.GetComponent<TrapDamage>()) continue;
+                // Use the moving disc as the hitbox, not the fixed track.
+                var hitbox = saw.gameObject.AddComponent<BoxCollider>();
+                hitbox.center = mesh.sharedMesh.bounds.center;
+                hitbox.size = mesh.sharedMesh.bounds.size;
+                hitbox.isTrigger = true;
+                var relay = saw.gameObject.AddComponent<TrapDamage>();
+                relay.triggerOwner = this;
+                relay.trapType = trapType;
+            }
+        }
         if (gameObject.scene.name == "Desert 1" && trapType == TrapType.Hammer &&
             TryGetComponent(out hammerBox) && hammerBox.isTrigger)
             overlaps = new Collider[32];
@@ -151,9 +172,14 @@ public class TrapDamage : MonoBehaviour
     {
         if (triggerOwner != null)
         {
-            if (triggerOwner.isActiveAndEnabled) triggerOwner.OnTriggerEnter(other);
+            if (triggerOwner.isActiveAndEnabled) triggerOwner.ApplyHit(other);
             return;
         }
+        if (!sawBase) ApplyHit(other);
+    }
+
+    private void ApplyHit(Collider other)
+    {
         if (trapType == TrapType.Hammer)
         {
             CrowdManager owner = other.GetComponentInParent<CrowdManager>();
@@ -164,7 +190,10 @@ public class TrapDamage : MonoBehaviour
                 runner = runner.parent;
 
             if (runner != owner.transform)
-                owner.RemoveHitRunner(runner.gameObject);
+            {
+                if (dungeon) owner.KickRunner(runner.gameObject, transform.position);
+                else owner.RemoveHitRunner(runner.gameObject);
+            }
             return;
         }
 
@@ -177,14 +206,23 @@ public class TrapDamage : MonoBehaviour
         if (crowd == null)
             return;
 
-        if (trapType == TrapType.Cutter)
+        if (trapType == TrapType.Cutter || (dungeon && trapType != TrapType.Bomb))
         {
             // Ignore the crowd root collider. The first actual runner takes the hit.
             var runner = other.transform;
-            if (runner == crowd.transform || cutterDamage <= 0) return;
+            int amount = Damage;
+            if (runner == crowd.transform || amount <= 0) return;
             while (runner.parent != crowd.transform) runner = runner.parent;
             if (!crowd.IsActiveRunner(runner.gameObject)) return;
-            alreadyHit = crowd.CutRunners(runner.gameObject, cutterDamage);
+            if (trapType == TrapType.Cutter || trapType == TrapType.Blade ||
+                trapType == TrapType.TraphomeMid || trapType == TrapType.RotatingSaw)
+                alreadyHit = crowd.CutRunners(runner.gameObject, amount);
+            else
+            {
+                Vector3 impact = runner.position;
+                alreadyHit = crowd.KickRunner(runner.gameObject, transform.position);
+                if (alreadyHit) crowd.BlastRunners(impact, amount - 1);
+            }
             return;
         }
         alreadyHit = true;
