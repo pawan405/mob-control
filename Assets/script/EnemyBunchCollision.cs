@@ -1,74 +1,104 @@
-
+using System;
 using System.Collections.Generic;
-
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 public class EnemyBunchCollision : MonoBehaviour
 {
-    private bool hasCollided = false;
+    public Color playerColor = new Color(0.05f, 0.55f, 1f);
+    public Color enemyColor = new Color(1f, 0.08f, 0.06f);
+    [Range(4, 24)] public int pieces = 12;
+    private bool hasCollided;
+    private static Material burstMaterial;
 
     private void OnTriggerEnter(Collider other)
     {
-        if (hasCollided)
-            return;
+        if (hasCollided) return;
+        var player = other.GetComponentInParent<PlayerControl>();
+        if (!player || !player.TryGetComponent(out CrowdManager crowd)) return;
 
-        // Find PlayerControl on the collided object or its parent
-        PlayerControl player = other.GetComponentInParent<PlayerControl>();
+        var runners = new List<Transform>();
+        foreach (Transform child in crowd.transform)
+            if (child.gameObject.activeInHierarchy && child.CompareTag("Player"))
+                runners.Add(child);
 
-        if (player == null)
-            return;
+        var enemies = new List<Transform>();
+        foreach (Transform child in transform)
+            if (child.gameObject.activeInHierarchy && child.GetComponentInChildren<Renderer>())
+                enemies.Add(child);
 
+        int losses = Mathf.Min(crowd.CurrentCount, Mathf.Min(runners.Count, enemies.Count));
+        if (losses == 0) return;
         hasCollided = true;
+        runners.Sort((a, b) => (a.position - transform.position).sqrMagnitude
+            .CompareTo((b.position - transform.position).sqrMagnitude));
+        enemies.Sort((a, b) => (a.position - player.transform.position).sqrMagnitude
+            .CompareTo((b.position - player.transform.position).sqrMagnitude));
 
-        Transform playerRoot = player.transform;
-        Transform enemyRoot = transform;
-
-        // Get all spawned player characters
-        List<Transform> players = new List<Transform>();
-
-        foreach (Transform child in playerRoot)
+        var fx = CreateBurstSystem(losses * pieces * 2);
+        for (int i = 0; i < losses; i++)
         {
-            players.Add(child);
-        }
-
-        // Get all enemy characters
-        List<Transform> enemies = new List<Transform>();
-
-        foreach (Transform child in enemyRoot)
-        {
-            enemies.Add(child);
-        }
-
-        int playerCount = players.Count;
-        int enemyCount = enemies.Count;
-
-        Debug.Log("Players: " + playerCount);
-        Debug.Log("Enemies: " + enemyCount);
-
-        int destroyCount = Mathf.Min(playerCount, enemyCount);
-
-        // Destroy equal number from both groups
-        for (int i = 0; i < destroyCount; i++)
-        {
-            Destroy(players[i].gameObject);
+            Burst(fx, runners[i], playerColor);
+            Burst(fx, enemies[i], enemyColor);
+            crowd.RemoveHitRunner(runners[i].gameObject);
+            enemies[i].gameObject.SetActive(false);
             Destroy(enemies[i].gameObject);
         }
+        if (crowd.CurrentCount == 0) player.enabled = false;
+    }
 
-        Debug.Log("Remaining Players: " +
-                  (playerCount - destroyCount));
-
-        Debug.Log("Remaining Enemies: " +
-                  (enemyCount - destroyCount));
-
-        // Prevent repeated collision
-        if (playerCount <= enemyCount)
+    public static ParticleSystem CreateBurstSystem(int capacity)
+    {
+        var fx = new GameObject("Crowd Burst").AddComponent<ParticleSystem>();
+        fx.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        var main = fx.main;
+        main.playOnAwake = false;
+        main.loop = false;
+        main.duration = 0.1f;
+        main.useUnscaledTime = true;
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+        main.maxParticles = capacity;
+        main.gravityModifier = 1.8f;
+        main.stopAction = ParticleSystemStopAction.Destroy;
+        var emission = fx.emission;
+        emission.enabled = false;
+        var shape = fx.shape;
+        shape.enabled = false;
+        var size = fx.sizeOverLifetime;
+        size.enabled = true;
+        size.size = new ParticleSystem.MinMaxCurve(1f,
+            new AnimationCurve(new Keyframe(0, 1), new Keyframe(0.45f, 0.85f), new Keyframe(1, 0)));
+        var spin = fx.rotationOverLifetime;
+        spin.enabled = true;
+        spin.z = new ParticleSystem.MinMaxCurve(-12f, 12f);
+        var renderer = fx.GetComponent<ParticleSystemRenderer>();
+        if (!burstMaterial)
         {
-            player.enabled = false;
+            Shader shader = Shader.Find("Sprites/Default");
+            if (shader) burstMaterial = new Material(shader);
+        }
+        if (burstMaterial) renderer.sharedMaterial = burstMaterial;
+        fx.Play();
+        return fx;
+    }
 
-            if (playerCount == enemyCount)
-                Debug.Log("Both groups eliminated!");
-            else
-                Debug.Log("Player group eliminated!");
+    private void Burst(ParticleSystem fx, Transform character, Color color)
+    {
+        var body = character.GetComponentInChildren<SkinnedMeshRenderer>();
+        Vector3 center = body ? body.bounds.center : character.position + Vector3.up * 0.8f;
+        for (int i = 0; i < pieces; i++)
+        {
+            Vector3 direction = Random.onUnitSphere;
+            direction.y = Mathf.Abs(direction.y) + 0.25f;
+            fx.Emit(new ParticleSystem.EmitParams
+            {
+                position = center + Random.insideUnitSphere * 0.18f,
+                velocity = direction * Random.Range(1.8f, 4.5f),
+                startLifetime = Random.Range(0.3f, 0.55f),
+                startSize = Random.Range(0.1f, 0.24f),
+                rotation = Random.Range(0f, 360f),
+                startColor = Color.Lerp(color, Color.white, Random.Range(0f, 0.28f))
+            }, 1);
         }
     }
 }
