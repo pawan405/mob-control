@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 public class EnemyBunchCollision : MonoBehaviour
 {
@@ -46,7 +47,7 @@ public class EnemyBunchCollision : MonoBehaviour
         if (crowd.CurrentCount == 0) player.enabled = false;
     }
 
-    internal static ParticleSystem CreateBurstSystem(int capacity)
+    public static ParticleSystem CreateBurstSystem(int capacity)
     {
         var fx = new GameObject("Crowd Burst").AddComponent<ParticleSystem>();
         fx.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
@@ -87,16 +88,16 @@ public class EnemyBunchCollision : MonoBehaviour
         Vector3 center = body ? body.bounds.center : character.position + Vector3.up * 0.8f;
         for (int i = 0; i < pieces; i++)
         {
-            Vector3 direction = UnityEngine.Random.onUnitSphere;
+            Vector3 direction = Random.onUnitSphere;
             direction.y = Mathf.Abs(direction.y) + 0.25f;
             fx.Emit(new ParticleSystem.EmitParams
             {
-                position = center + UnityEngine.Random.insideUnitSphere * 0.18f,
-                velocity = direction * UnityEngine.Random.Range(1.8f, 4.5f),
-                startLifetime = UnityEngine.Random.Range(0.3f, 0.55f),
-                startSize = UnityEngine.Random.Range(0.1f, 0.24f),
-                rotation = UnityEngine.Random.Range(0f, 360f),
-                startColor = Color.Lerp(color, Color.white, UnityEngine.Random.Range(0f, 0.28f))
+                position = center + Random.insideUnitSphere * 0.18f,
+                velocity = direction * Random.Range(1.8f, 4.5f),
+                startLifetime = Random.Range(0.3f, 0.55f),
+                startSize = Random.Range(0.1f, 0.24f),
+                rotation = Random.Range(0f, 360f),
+                startColor = Color.Lerp(color, Color.white, Random.Range(0f, 0.28f))
             }, 1);
         }
     }
