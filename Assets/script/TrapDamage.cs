@@ -246,22 +246,26 @@ public class TrapDamage : MonoBehaviour
     // Bomb
     private void Bomb(CrowdManager crowd)
     {
-        Vector3 center = transform.position + Vector3.up * 0.35f;
-        var fx = EnemyBunchCollision.CreateBurstSystem(36);
-        for (int i = 0; i < 36; i++)
+        if (gameObject.scene.name == "desert")
         {
-            Vector3 direction = UnityEngine.Random.onUnitSphere;
-            direction.y = Mathf.Abs(direction.y) + 0.2f;
-            fx.Emit(new ParticleSystem.EmitParams
+            Vector3 center = transform.position + Vector3.up * 0.35f;
+            var fx = EnemyBunchCollision.CreateBurstSystem(36);
+            for (int i = 0; i < 36; i++)
             {
-                position = center,
-                velocity = direction * UnityEngine.Random.Range(2f, 6f),
-                startLifetime = UnityEngine.Random.Range(0.25f, 0.6f),
-                startSize = UnityEngine.Random.Range(0.12f, 0.38f),
-                startColor = Color.Lerp(new Color(1f, 0.18f, 0f), Color.yellow, UnityEngine.Random.value)
-            }, 1);
+                Vector3 direction = UnityEngine.Random.onUnitSphere;
+                direction.y = Mathf.Abs(direction.y) + 0.2f;
+                fx.Emit(new ParticleSystem.EmitParams
+                {
+                    position = center,
+                    velocity = direction * UnityEngine.Random.Range(2f, 6f),
+                    startLifetime = UnityEngine.Random.Range(0.25f, 0.6f),
+                    startSize = UnityEngine.Random.Range(0.12f, 0.38f),
+                    startColor = Color.Lerp(new Color(1f, 0.18f, 0f), Color.yellow, UnityEngine.Random.value)
+                }, 1);
+            }
+            crowd.BlastRunners(center, bombDamage);
         }
-        crowd.BlastRunners(center, bombDamage);
+        else crowd.RemovePlayers(bombDamage);
 
         Debug.Log("Bomb Damage: " + bombDamage);
 
