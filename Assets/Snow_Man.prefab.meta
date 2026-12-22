@@ -1,5 +1,9 @@
 fileFormatVersion: 2
+<<<<<<<< HEAD:Assets/prefab/Canvas 1.prefab.meta
+guid: 3491c1b2a4959e04aa6b00127faa4475
+========
 guid: b53f019f23da3104c96cad75af4e7a3e
+>>>>>>>> 3082c3b5a04ac908186a217280c65cd824b1d1e6:Assets/Snow_Man.prefab.meta
 PrefabImporter:
   externalObjects: {}
   userData: 

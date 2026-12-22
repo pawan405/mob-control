@@ -42,6 +42,8 @@ public class TrapDamage : MonoBehaviour
     private Renderer[] trapRenderers;
     private Collider[] trapColliders;
     private TrapDamage triggerOwner;
+    private bool dungeon;
+    private bool sawBase;
     private BoxCollider hammerBox;
     private Collider[] overlaps;
 
@@ -72,71 +74,31 @@ public class TrapDamage : MonoBehaviour
     private void Start()
     {
         if (triggerOwner != null) return;
+        dungeon = gameObject.scene.name == "dungeon";
+        if (dungeon && trapType == TrapType.TraphomeMid)
+        {
+            foreach (var saw in GetComponentsInChildren<SawBlade>(true))
+            {
+                if (saw.transform == transform || !saw.TryGetComponent<MeshCollider>(out var mesh) ||
+                    !mesh.sharedMesh) continue;
+                sawBase = true;
+                if (saw.GetComponent<TrapDamage>()) continue;
+                // Use the moving disc as the hitbox, not the fixed track.
+                var hitbox = saw.gameObject.AddComponent<BoxCollider>();
+                hitbox.center = mesh.sharedMesh.bounds.center;
+                hitbox.size = mesh.sharedMesh.bounds.size;
+                hitbox.isTrigger = true;
+                var relay = saw.gameObject.AddComponent<TrapDamage>();
+                relay.triggerOwner = this;
+                relay.trapType = trapType;
+            }
+        }
         if (gameObject.scene.name == "Desert 1" && trapType == TrapType.Hammer &&
             TryGetComponent(out hammerBox) && hammerBox.isTrigger)
             overlaps = new Collider[32];
 
         if ((gameObject.scene.name == "desert" || gameObject.scene.name == "Desert 1") &&
             (trapType == TrapType.Hammer || trapType == TrapType.PressTrap || trapType == TrapType.Punchtrap))
-        {
-            // The moving hitboxes are children of the configured trap.
-            foreach (var hitbox in GetComponentsInChildren<Collider>(true))
-            {
-                if (!hitbox.isTrigger || hitbox.transform == transform ||
-                    hitbox.GetComponentInParent<TrapDamage>(true) != this) continue;
-                var relay = hitbox.gameObject.AddComponent<TrapDamage>();
-                relay.triggerOwner = this;
-                relay.trapType = trapType;
-            }
-        }
-        if (!disableBehindCamera) return;
-        gameplayCamera = Camera.main;
-        trapRenderers = GetComponentsInChildren<Renderer>(true);
-        trapColliders = GetComponentsInChildren<Collider>(true);
-        InvokeRepeating(nameof(CheckBehindCamera), UnityEngine.Random.Range(0.1f, 0.3f), 0.3f);
-    }
-
-    private void CheckBehindCamera()
-    {
-        if (!disableBehindCamera) return;
-        if (!gameplayCamera || !gameplayCamera.isActiveAndEnabled)
-            gameplayCamera = Camera.main;
-        if (!gameplayCamera) return;
-
-        Transform view = gameplayCamera.transform;
-        // Ignore camera pitch so objects above the track stay active.
-        Vector3 forward = Vector3.ProjectOnPlane(view.forward, Vector3.up).normalized;
-        if (forward.sqrMagnitude < 0.01f) return;
-        Plane cutoff = new Plane(forward, view.position - forward * behindMargin);
-        if (cutoff.GetDistanceToPoint(transform.position) >= 0f) return;
-
-        Bounds bounds = new Bounds(transform.position, Vector3.zero);
-        foreach (Renderer part in trapRenderers)
-            if (part && part.enabled && part.gameObject.activeInHierarchy)
-                bounds.Encapsulate(part.bounds);
-        foreach (Collider part in trapColliders)
-            if (part && part.enabled && part.gameObject.activeInHierarchy)
-                bounds.Encapsulate(part.bounds);
-
-        Vector3 extent = bounds.extents;
-        float reach = Mathf.Abs(forward.x) * extent.x + Mathf.Abs(forward.z) * extent.z;
-        if (cutoff.GetDistanceToPoint(bounds.center) + reach < 0f)
-            gameObject.SetActive(false);
-    }
-
-    [Header("One-way runner camera")]
-    [SerializeField] private bool disableBehindCamera = true;
-    [SerializeField, Min(0f)] private float behindMargin = 2f;
-    private Camera gameplayCamera;
-    private Renderer[] trapRenderers;
-    private Collider[] trapColliders;
-    private TrapDamage triggerOwner;
-
-    private void Start()
-    {
-        if (triggerOwner != null) return;
-        if (gameObject.scene.name == "desert" &&
-            (trapType == TrapType.Hammer || trapType == TrapType.PressTrap))
         {
             // The moving hitboxes are children of the configured trap.
             foreach (var hitbox in GetComponentsInChildren<Collider>(true))
@@ -210,9 +172,14 @@ public class TrapDamage : MonoBehaviour
     {
         if (triggerOwner != null)
         {
-            if (triggerOwner.isActiveAndEnabled) triggerOwner.OnTriggerEnter(other);
+            if (triggerOwner.isActiveAndEnabled) triggerOwner.ApplyHit(other);
             return;
         }
+        if (!sawBase) ApplyHit(other);
+    }
+
+    private void ApplyHit(Collider other)
+    {
         if (trapType == TrapType.Hammer)
         {
             CrowdManager owner = other.GetComponentInParent<CrowdManager>();
@@ -223,7 +190,10 @@ public class TrapDamage : MonoBehaviour
                 runner = runner.parent;
 
             if (runner != owner.transform)
-                owner.RemoveHitRunner(runner.gameObject);
+            {
+                if (dungeon) owner.KickRunner(runner.gameObject, transform.position);
+                else owner.RemoveHitRunner(runner.gameObject);
+            }
             return;
         }
 
@@ -236,14 +206,23 @@ public class TrapDamage : MonoBehaviour
         if (crowd == null)
             return;
 
-        if (trapType == TrapType.Cutter)
+        if (trapType == TrapType.Cutter || (dungeon && trapType != TrapType.Bomb))
         {
             // Ignore the crowd root collider. The first actual runner takes the hit.
             var runner = other.transform;
-            if (runner == crowd.transform || cutterDamage <= 0) return;
+            int amount = Damage;
+            if (runner == crowd.transform || amount <= 0) return;
             while (runner.parent != crowd.transform) runner = runner.parent;
             if (!crowd.IsActiveRunner(runner.gameObject)) return;
-            alreadyHit = crowd.CutRunners(runner.gameObject, cutterDamage);
+            if (trapType == TrapType.Cutter || trapType == TrapType.Blade ||
+                trapType == TrapType.TraphomeMid || trapType == TrapType.RotatingSaw)
+                alreadyHit = crowd.CutRunners(runner.gameObject, amount);
+            else
+            {
+                Vector3 impact = runner.position;
+                alreadyHit = crowd.KickRunner(runner.gameObject, transform.position);
+                if (alreadyHit) crowd.BlastRunners(impact, amount - 1);
+            }
             return;
         }
         alreadyHit = true;
