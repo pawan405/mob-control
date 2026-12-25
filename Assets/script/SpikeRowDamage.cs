@@ -53,6 +53,7 @@ public sealed class SpikeRowDamage : MonoBehaviour
             Vector3 side = crowd.transform.right * (i == 0 ? 1f : -1f);
             Vector3 origin = feet + crowd.transform.forward + side * 0.75f;
             if (!crowd.KickRunner(runner.gameObject, origin)) break;
+            if (i == 0) GameplayAudio.Play(GameplayAudio.Cue.Spike);
             for (int j = 0; j < 12; j++)
             {
                 fx.Emit(new ParticleSystem.EmitParams

@@ -7,6 +7,9 @@ public class BossGunAttack : MonoBehaviour
     public Transform finalGate, muzzle, hand;
     [Min(0.1f)] public float fireInterval = 1.125f, bulletSpeed = 24f;
     [Range(0,1)] public float releasePhase = 0.5185f;
+    [Header("Boss Contact (local space)")]
+    public Vector3 contactCenter = new Vector3(0f, 0.9f, 0f);
+    public Vector3 contactSize = new Vector3(1f, 1.8f, 1f);
     private Animator animator;
     private BossCollision boss;
     private Transform drum;
@@ -21,6 +24,20 @@ public class BossGunAttack : MonoBehaviour
     {
         animator = GetComponent<Animator>();
         boss = GetComponent<BossCollision>();
+        // The shooter prefab has no root trigger by default.
+        if (boss)
+        {
+            bool hasTrigger = false;
+            foreach (var collider in GetComponents<Collider>())
+                if (collider.enabled && collider.isTrigger) hasTrigger = true;
+            if (!hasTrigger)
+            {
+                var trigger = gameObject.AddComponent<BoxCollider>();
+                trigger.isTrigger = true;
+                trigger.center = contactCenter;
+                trigger.size = contactSize;
+            }
+        }
         animator.applyRootMotion = false;
         animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
         animator.Play(Idle, 0, 0f);
@@ -45,7 +62,7 @@ public class BossGunAttack : MonoBehaviour
     void LateUpdate()
     {
         if (!armed || Time.timeScale == 0f) return;
-        if (!crowd || crowd.CurrentCount == 0 || (boss && boss.BossDefeated))
+        if (!crowd || crowd.CurrentCount == 0 || (boss && (boss.BossDefeated || boss.Fighting)))
         {
             ClearBullet();
             if (shooting) animator.Play(Idle, 0, 0f);
@@ -78,6 +95,7 @@ public class BossGunAttack : MonoBehaviour
             drum.position - drum.parent.TransformVector(Vector3.up * 0.28f);
         target = crowd.ClosestActiveRunner(origin);
         if (!target) return;
+        GameplayAudio.Play(GameplayAudio.Cue.Shot);
         bullet = GameObject.CreatePrimitive(PrimitiveType.Sphere);
         bullet.name = "Boss bullet";
         var collider = bullet.GetComponent<Collider>();
@@ -107,6 +125,7 @@ public class BossGunAttack : MonoBehaviour
         var shot = bullet.transform;
         shot.position = Vector3.MoveTowards(shot.position, aim, bulletSpeed * Time.deltaTime);
         if ((shot.position - aim).sqrMagnitude > 0.01f) return;
+        GameplayAudio.Play(GameplayAudio.Cue.Hit);
         crowd.TripRunner(target);
         ClearBullet();
     }

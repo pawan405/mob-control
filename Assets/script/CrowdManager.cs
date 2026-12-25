@@ -55,6 +55,7 @@ public class CrowdManager : MonoBehaviour
 
     private void Start()
     {
+        LevelCampaign.EnsureConfigured(this);
         if (gameOverPanel == null)
         {
             foreach (GameObject root in gameObject.scene.GetRootGameObjects())
@@ -70,7 +71,8 @@ public class CrowdManager : MonoBehaviour
                 if (gameOverPanel != null) break;
             }
         }
-        handlesGameOver = gameOverPanel != null || gameObject.scene.name == "0 (1)" || gameObject.scene.name == "desert";
+        handlesGameOver = gameOverPanel != null || gameObject.scene.name == "0 (1)" ||
+            gameObject.scene.name == "desert" || LevelCampaign.Includes(gameObject.scene.name);
         if (gameOverPanel != null) gameOverPanel.SetActive(false);
         poolRoot = new GameObject("RunnerPool").transform;
         poolRoot.SetParent(transform, false);
@@ -80,37 +82,26 @@ public class CrowdManager : MonoBehaviour
             StartCoroutine(PrewarmRunners());
         }
         RegisterExistingPlayers();
-        if (gameObject.scene.name == "desert 2")
+        RightHookContact.Install(this);
+        DesertShooterSetup.Install(this);
+        SpikeRowDamage.Install(gameObject.scene);
+        TrapDamage.InstallCutters(gameObject.scene);
+        foreach (var root in gameObject.scene.GetRootGameObjects())
+        foreach (var obstacle in root.GetComponentsInChildren<Collider>(true))
         {
-            SpikeRowDamage.Install(gameObject.scene);
-            TrapDamage.InstallCutters(gameObject.scene);
-        }
-        if (gameObject.scene.name == "Desert 1")
-        {
-            // One placed PressTrap has only the animated prefab, without a damage component.
-            foreach (var root in gameObject.scene.GetRootGameObjects())
-            foreach (var box in root.GetComponentsInChildren<BoxCollider>(true))
+            if (obstacle.GetComponentInParent<TrapDamage>(true)) continue;
+            for (var node = obstacle.transform; node != null; node = node.parent)
             {
-                if (!box.isTrigger || box.name != "hammer main" ||
-                    box.GetComponentInParent<TrapDamage>(true)) continue;
-                var press = box.transform.parent;
-                while (press && !press.name.StartsWith("PressTrap")) press = press.parent;
-                if (press) press.gameObject.AddComponent<TrapDamage>().trapType = TrapDamage.TrapType.PressTrap;
-            }
-        }
-        if (gameObject.scene.name == "desert")
-        {
-            foreach (var root in gameObject.scene.GetRootGameObjects())
-            foreach (var obstacle in root.GetComponentsInChildren<Collider>(true))
-            {
-                for (var node = obstacle.transform; node != null; node = node.parent)
+                if (obstacle.isTrigger && obstacle.name == "hammer main" && node.name.StartsWith("PressTrap"))
                 {
-                    if (!node.name.StartsWith("EA04_Env_Tree_Root_01c_PRE") &&
-                        !node.name.StartsWith("EA04_Env_Rocks_")) continue;
-                    if (!obstacle.GetComponent<RunnerTrip>())
-                        obstacle.gameObject.AddComponent<RunnerTrip>();
+                    node.gameObject.AddComponent<TrapDamage>().trapType = TrapDamage.TrapType.PressTrap;
                     break;
                 }
+                if (!node.name.StartsWith("EA04_Env_Tree_Root_01c_PRE") &&
+                    !node.name.StartsWith("EA04_Env_Rocks_")) continue;
+                if (!obstacle.GetComponent<RunnerTrip>())
+                    obstacle.gameObject.AddComponent<RunnerTrip>();
+                break;
             }
         }
         ArrangeFormation();
@@ -477,7 +468,12 @@ public class CrowdManager : MonoBehaviour
             Debug.LogWarning("PlayerCountManager instance not found!");
         }
 
-        if (!handlesGameOver || displayedCount != 0 || gameOver) return;
+        if (handlesGameOver && displayedCount == 0) EndGame(kicked);
+    }
+
+    internal void EndGame(bool kicked = false)
+    {
+        if (gameOver) return;
         gameOver = true;
         if (TryGetComponent(out PlayerControl movement)) movement.enabled = false;
         Time.timeScale = 0f;

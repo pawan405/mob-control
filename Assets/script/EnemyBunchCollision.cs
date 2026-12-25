@@ -8,8 +8,65 @@ public class EnemyBunchCollision : MonoBehaviour
     public Color playerColor = new Color(0.05f, 0.55f, 1f);
     public Color enemyColor = new Color(1f, 0.08f, 0.06f);
     [Range(4, 24)] public int pieces = 12;
+    [SerializeField] private bool endsLevelOnDefeat;
     private bool hasCollided;
+    internal bool IsFinalEncounter => endsLevelOnDefeat || name.Equals("final_bunch", StringComparison.OrdinalIgnoreCase) ||
+        name.Equals("boss_bunch", StringComparison.OrdinalIgnoreCase);
+
+    internal void MarkFinalEncounter() => endsLevelOnDefeat = true;
     private static Material burstMaterial;
+
+    private Animator[] finalRunners;
+    private bool approachingBridge;
+
+    private void Awake()
+    {
+        if (gameObject.scene.name != "level2" || name != "FINAL_bunch") return;
+
+        finalRunners = GetComponentsInChildren<Animator>(true);
+        foreach (var runner in finalRunners)
+        {
+            runner.applyRootMotion = false;
+            runner.speed = 0f;
+        }
+    }
+
+    internal void ApproachBridge(Transform player, float gateZ, Renderer bridge)
+    {
+        if (finalRunners == null || approachingBridge || !bridge) return;
+        approachingBridge = true;
+        StartCoroutine(RunToBridge(player, gateZ, bridge));
+    }
+
+    private System.Collections.IEnumerator RunToBridge(Transform player, float gateZ, Renderer bridge)
+    {
+        while (player && player.position.z < gateZ && !hasCollided)
+            yield return null;
+        if (!player || hasCollided || !bridge) yield break;
+
+        var body = GetComponent<Rigidbody>();
+        var formation = GetComponent<BoxCollider>().bounds;
+        // The prefab pivot is well behind the actual runners.
+        const float extraTravel = 6f;
+        float distance = formation.max.z - bridge.bounds.max.z + extraTravel;
+        if (distance <= 0f) yield break;
+        Vector3 destination = body.position - Vector3.forward * distance;
+
+        foreach (var runner in finalRunners)
+            if (runner) runner.speed = 1f;
+
+        const float runSpeed = 8f;
+        var physicsStep = new WaitForFixedUpdate();
+        while (!hasCollided && body.position.z > destination.z)
+        {
+            yield return physicsStep;
+            if (hasCollided) break;
+            body.MovePosition(Vector3.MoveTowards(body.position, destination, runSpeed * Time.fixedDeltaTime));
+        }
+
+        foreach (var runner in finalRunners)
+            if (runner) runner.speed = 0f;
+    }
 
     private void OnTriggerEnter(Collider other)
     {
@@ -29,22 +86,45 @@ public class EnemyBunchCollision : MonoBehaviour
 
         int losses = Mathf.Min(crowd.CurrentCount, Mathf.Min(runners.Count, enemies.Count));
         if (losses == 0) return;
+        GameplayAudio.Play(GameplayAudio.Cue.Hit);
         hasCollided = true;
         runners.Sort((a, b) => (a.position - transform.position).sqrMagnitude
             .CompareTo((b.position - transform.position).sqrMagnitude));
         enemies.Sort((a, b) => (a.position - player.transform.position).sqrMagnitude
             .CompareTo((b.position - player.transform.position).sqrMagnitude));
 
+        bool bossDefeated = IsFinalEncounter && losses == enemies.Count;
         var fx = CreateBurstSystem(losses * pieces * 2);
         for (int i = 0; i < losses; i++)
         {
             Burst(fx, runners[i], playerColor);
             Burst(fx, enemies[i], enemyColor);
             crowd.RemoveHitRunner(runners[i].gameObject);
-            enemies[i].gameObject.SetActive(false);
-            Destroy(enemies[i].gameObject);
+            if (!bossDefeated)
+            {
+                enemies[i].gameObject.SetActive(false);
+                Destroy(enemies[i].gameObject);
+            }
         }
-        if (crowd.CurrentCount == 0) player.enabled = false;
+        if (bossDefeated)
+        {
+            if (endsLevelOnDefeat) player.enabled = false;
+            StartCoroutine(AnimateFinalBunch(enemies.ToArray(), crowd));
+            return;
+        }
+        if (crowd.CurrentCount == 0)
+            player.enabled = false;
+    }
+
+    private System.Collections.IEnumerator AnimateFinalBunch(Transform[] enemies, CrowdManager crowd)
+    {
+        yield return BossDefeatEffect.Play(enemies, 0.9f, false);
+        foreach (var enemy in enemies)
+            if (enemy) Destroy(enemy.gameObject);
+        if (endsLevelOnDefeat && crowd && crowd.CurrentCount > 0)
+        {
+            if (!LevelCampaign.TryComplete(crowd)) crowd.EndGame();
+        }
     }
 
     public static ParticleSystem CreateBurstSystem(int capacity)

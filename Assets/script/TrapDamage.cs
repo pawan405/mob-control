@@ -1,8 +1,5 @@
 
 using System;
-using System.Runtime.CompilerServices;
-
-//using System.Diagnostics;
 using UnityEngine;
 
 public class TrapDamage : MonoBehaviour
@@ -18,7 +15,6 @@ public class TrapDamage : MonoBehaviour
         Blade,
         Punchtrap,
         Cutter
-
     }
 
     [Header("Trap Settings")]
@@ -42,7 +38,7 @@ public class TrapDamage : MonoBehaviour
     private Renderer[] trapRenderers;
     private Collider[] trapColliders;
     private TrapDamage triggerOwner;
-    private bool dungeon;
+
     private bool sawBase;
     private BoxCollider hammerBox;
     private Collider[] overlaps;
@@ -74,8 +70,7 @@ public class TrapDamage : MonoBehaviour
     private void Start()
     {
         if (triggerOwner != null) return;
-        dungeon = gameObject.scene.name == "dungeon";
-        if (dungeon && trapType == TrapType.TraphomeMid)
+        if (trapType == TrapType.TraphomeMid)
         {
             foreach (var saw in GetComponentsInChildren<SawBlade>(true))
             {
@@ -93,12 +88,11 @@ public class TrapDamage : MonoBehaviour
                 relay.trapType = trapType;
             }
         }
-        if (gameObject.scene.name == "Desert 1" && trapType == TrapType.Hammer &&
+        if (trapType == TrapType.Hammer &&
             TryGetComponent(out hammerBox) && hammerBox.isTrigger)
             overlaps = new Collider[32];
 
-        if ((gameObject.scene.name == "desert" || gameObject.scene.name == "Desert 1") &&
-            (trapType == TrapType.Hammer || trapType == TrapType.PressTrap || trapType == TrapType.Punchtrap))
+        if (trapType == TrapType.Hammer || trapType == TrapType.PressTrap || trapType == TrapType.Punchtrap)
         {
             // The moving hitboxes are children of the configured trap.
             foreach (var hitbox in GetComponentsInChildren<Collider>(true))
@@ -148,7 +142,7 @@ public class TrapDamage : MonoBehaviour
     private bool alreadyHit = false;
 
     // Sample the animated hammer between physics ticks as well. Only runner
-    // capsules count, and RemoveHitRunner ignores runners already removed.
+    // capsules count, and KickRunner ignores runners already removed.
     private void LateUpdate()
     {
         if (overlaps == null || !hammerBox || !hammerBox.enabled || Time.timeScale == 0f) return;
@@ -178,90 +172,59 @@ public class TrapDamage : MonoBehaviour
         if (!sawBase) ApplyHit(other);
     }
 
+    private void OnCollisionEnter(Collision collision) => OnTriggerEnter(collision.collider);
+
     private void ApplyHit(Collider other)
     {
+        if (alreadyHit) return;
+        var crowd = other.GetComponentInParent<CrowdManager>();
+        if (!crowd) return;
+
+        if (trapType == TrapType.Bomb)
+        {
+            alreadyHit = true;
+            GameplayAudio.Play(GameplayAudio.Cue.Bomb);
+            Bomb(crowd);
+            return;
+        }
+
+        // A hammer can hit each runner. Other traps spend their damage once.
+        var runner = other.transform;
+        if (runner == crowd.transform) return;
+        while (runner.parent != crowd.transform) runner = runner.parent;
+        if (!crowd.IsActiveRunner(runner.gameObject)) return;
+
         if (trapType == TrapType.Hammer)
         {
-            CrowdManager owner = other.GetComponentInParent<CrowdManager>();
-            if (owner == null) return;
-
-            Transform runner = other.transform;
-            while (runner != owner.transform && runner.parent != owner.transform)
-                runner = runner.parent;
-
-            if (runner != owner.transform)
-            {
-                if (dungeon) owner.KickRunner(runner.gameObject, transform.position);
-                else owner.RemoveHitRunner(runner.gameObject);
-            }
+            if (crowd.KickRunner(runner.gameObject, transform.position))
+                GameplayAudio.Play(GameplayAudio.Cue.HeavyImpact);
             return;
         }
 
-        if (alreadyHit)
-            return;
-
-        CrowdManager crowd =
-            other.GetComponentInParent<CrowdManager>();
-
-        if (crowd == null)
-            return;
-
-        if (trapType == TrapType.Cutter || (dungeon && trapType != TrapType.Bomb))
-        {
-            // Ignore the crowd root collider. The first actual runner takes the hit.
-            var runner = other.transform;
-            int amount = Damage;
-            if (runner == crowd.transform || amount <= 0) return;
-            while (runner.parent != crowd.transform) runner = runner.parent;
-            if (!crowd.IsActiveRunner(runner.gameObject)) return;
-            if (trapType == TrapType.Cutter || trapType == TrapType.Blade ||
-                trapType == TrapType.TraphomeMid || trapType == TrapType.RotatingSaw)
-                alreadyHit = crowd.CutRunners(runner.gameObject, amount);
-            else
-            {
-                Vector3 impact = runner.position;
-                alreadyHit = crowd.KickRunner(runner.gameObject, transform.position);
-                if (alreadyHit) crowd.BlastRunners(impact, amount - 1);
-            }
-            return;
-        }
-        alreadyHit = true;
-
+        int amount = Damage;
+        if (amount <= 0) return;
         switch (trapType)
         {
-            case TrapType.Bomb:
-                Bomb(crowd);
-                break;
-
-            case TrapType.RotatingSaw:
-                RotatingSaw(crowd);
-                break;
-
-
-            case TrapType.PressTrap:
-                PressTrap(crowd);
-                break;
-            case TrapType.SoccerBall:
-                ApplySoccerBallDamage(crowd);
-                break;
-            case TrapType.TraphomeMid:
-                ApplyTraphomeMidDamage(crowd);
-                break;
+            case TrapType.Cutter:
             case TrapType.Blade:
-                ApplyBladeDamage(crowd);
+            case TrapType.TraphomeMid:
+            case TrapType.RotatingSaw:
+                alreadyHit = crowd.CutRunners(runner.gameObject, amount);
+                if (alreadyHit) GameplayAudio.Play(GameplayAudio.Cue.Blade);
                 break;
-            case TrapType.Punchtrap:
-                ApplyPunch(crowd);
+            default:
+                Vector3 impact = runner.position;
+                alreadyHit = crowd.KickRunner(runner.gameObject, transform.position);
+                if (alreadyHit)
+                {
+                    GameplayAudio.Play(trapType == TrapType.PressTrap || trapType == TrapType.Punchtrap
+                        ? GameplayAudio.Cue.HeavyImpact : GameplayAudio.Cue.Hit);
+                    crowd.BlastRunners(impact, amount - 1);
+                }
                 break;
-            
-
         }
     }
 
-    
-
-    
-    //trying
     public int Damage
     {
         get
@@ -281,70 +244,28 @@ public class TrapDamage : MonoBehaviour
             }
         }
     }
-    // Bomb
+
     private void Bomb(CrowdManager crowd)
     {
-        if (gameObject.scene.name == "desert")
+        Vector3 center = transform.position + Vector3.up * 0.35f;
+        var fx = EnemyBunchCollision.CreateBurstSystem(36);
+        for (int i = 0; i < 36; i++)
         {
-            Vector3 center = transform.position + Vector3.up * 0.35f;
-            var fx = EnemyBunchCollision.CreateBurstSystem(36);
-            for (int i = 0; i < 36; i++)
+            Vector3 direction = UnityEngine.Random.onUnitSphere;
+            direction.y = Mathf.Abs(direction.y) + 0.2f;
+            fx.Emit(new ParticleSystem.EmitParams
             {
-                Vector3 direction = UnityEngine.Random.onUnitSphere;
-                direction.y = Mathf.Abs(direction.y) + 0.2f;
-                fx.Emit(new ParticleSystem.EmitParams
-                {
-                    position = center,
-                    velocity = direction * UnityEngine.Random.Range(2f, 6f),
-                    startLifetime = UnityEngine.Random.Range(0.25f, 0.6f),
-                    startSize = UnityEngine.Random.Range(0.12f, 0.38f),
-                    startColor = Color.Lerp(new Color(1f, 0.18f, 0f), Color.yellow, UnityEngine.Random.value)
-                }, 1);
-            }
-            crowd.BlastRunners(center, bombDamage);
+                position = center,
+                velocity = direction * UnityEngine.Random.Range(2f, 6f),
+                startLifetime = UnityEngine.Random.Range(0.25f, 0.6f),
+                startSize = UnityEngine.Random.Range(0.12f, 0.38f),
+                startColor = Color.Lerp(new Color(1f, 0.18f, 0f), Color.yellow, UnityEngine.Random.value)
+            }, 1);
         }
-        else crowd.RemovePlayers(bombDamage);
+        crowd.BlastRunners(center, bombDamage);
 
         Debug.Log("Bomb Damage: " + bombDamage);
 
         Destroy(gameObject);
     }
-
-    // Rotating Saw
-    private void RotatingSaw(CrowdManager crowd)
-    {
-        crowd.RemovePlayers(sawDamage);
-
-        Debug.Log("Saw Damage: " + sawDamage);
-    }
-
-
-    // Press Trap
-    private void PressTrap(CrowdManager crowd)
-    {
-        crowd.RemovePlayers(pressDamage);
-
-        Debug.Log("Press Trap Damage: " + pressDamage);
-    }
-    private void ApplySoccerBallDamage(CrowdManager crowd)
-    {
-        crowd.RemovePlayers(soccerBallDamage);
-        Debug.Log("Soccer Ball Damage: " + soccerBallDamage);
-    }
-    private void ApplyTraphomeMidDamage(CrowdManager crowd)
-    {
-        crowd.RemovePlayers(traphomeMidDamage);
-        Debug.Log("Trap Home Mid Damage: " + traphomeMidDamage);
-    }
-    private void ApplyBladeDamage(CrowdManager crowd)
-    {
-        crowd.RemovePlayers(bladeDamage);
-        Debug.Log("Blade Damage: " + bladeDamage);
-    }
-    private void ApplyPunch(CrowdManager crowd)
-    {
-        crowd.RemovePlayers(punchtrapDamage);
-        Debug.Log("Punch Trap Damage: " + punchtrapDamage);
-    }
 }
-
