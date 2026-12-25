@@ -2,6 +2,8 @@ using UnityEngine;
 
 public class RunnerTrip : MonoBehaviour
 {
+    private void OnCollisionEnter(Collision collision) => OnTriggerEnter(collision.collider);
+
     private void OnTriggerEnter(Collider other)
     {
         var crowd = other.GetComponentInParent<CrowdManager>();
