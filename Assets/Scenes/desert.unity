@@ -5435,6 +5435,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GateController
   gateType: 2
   value: 10
+  pairedGate: {fileID: 0}
 --- !u!1001 &549139260
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -10435,6 +10436,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GateController
   gateType: 0
   value: 12
+  pairedGate: {fileID: 0}
 --- !u!1 &978252874
 GameObject:
   m_ObjectHideFlags: 0
@@ -11413,6 +11415,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GateController
   gateType: 2
   value: 5
+  pairedGate: {fileID: 0}
 --- !u!1001 &1082797989
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -14979,6 +14982,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GateController
   gateType: 1
   value: 10
+  pairedGate: {fileID: 0}
 --- !u!1001 &1376390443
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -17892,6 +17896,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GateController
   gateType: 0
   value: 10
+  pairedGate: {fileID: 0}
 --- !u!95 &1565731175
 Animator:
   serializedVersion: 7
@@ -18305,6 +18310,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GateController
   gateType: 1
   value: 3
+  pairedGate: {fileID: 0}
 --- !u!1 &1589612364
 GameObject:
   m_ObjectHideFlags: 0
@@ -19108,6 +19114,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GateController
   gateType: 2
   value: 3
+  pairedGate: {fileID: 0}
 --- !u!1 &1649882885 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 6530945133796305406, guid: d3211aaebad006b4b982bd0da9203ec1, type: 3}
@@ -19127,6 +19134,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GateController
   gateType: 2
   value: 2
+  pairedGate: {fileID: 0}
 --- !u!1 &1650372774
 GameObject:
   m_ObjectHideFlags: 0
@@ -20637,6 +20645,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GateController
   gateType: 0
   value: 7
+  pairedGate: {fileID: 0}
 --- !u!1001 &1800388065
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -21312,6 +21321,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GateController
   gateType: 0
   value: 8
+  pairedGate: {fileID: 0}
 --- !u!1 &1878652620 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 6530945133796305406, guid: d3211aaebad006b4b982bd0da9203ec1, type: 3}
@@ -21331,6 +21341,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GateController
   gateType: 0
   value: 12
+  pairedGate: {fileID: 0}
 --- !u!1001 &1882214808
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -21674,6 +21685,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 09f0679f502bff54dab59ba008051ec9, type: 3}
+--- !u!1 &1908136323 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1963528421491196521, guid: 09f0679f502bff54dab59ba008051ec9, type: 3}
+  m_PrefabInstance: {fileID: 1908136322}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1909496479
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -22580,6 +22596,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GateController
   gateType: 2
   value: 4
+  pairedGate: {fileID: 0}
 --- !u!1001 &1971916161
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -24664,7 +24681,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CrowdManager
   playerPrefab: {fileID: 1607314516352593573, guid: d75f248abff76504aad6de7928d6dcb4, type: 3}
-  gameOverPanel: {fileID: 0}
+  gameOverPanel: {fileID: 1908136323}
   prewarmCount: 90
   runnersPerFrame: 3
   spacing: 1.5

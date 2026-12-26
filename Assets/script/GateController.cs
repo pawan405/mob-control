@@ -26,7 +26,7 @@ public class GateController : MonoBehaviour
     {
         // Desert's prefab instances can retain the prefab's X3 label even
         // when their serialized operation and value have been overridden.
-        if (gameObject.scene.name == "desert")
+        if (gameObject.scene.name == "desert" || gameObject.scene.name == "road")
             SetOffer(gateType, value);
     }
 
@@ -175,7 +175,7 @@ public class GateController : MonoBehaviour
     private void OnTriggerStay(Collider other)
     {
         // The crowd may shift into the selected lane while already in the row.
-        if (!activated && ((pairedGate && gameObject.scene.name == "level2") ||
+        if (!activated && ((pairedGate && (gameObject.scene.name == "level2" || gameObject.scene.name == "road")) ||
             gameObject.scene.name == "desert"))
             OnTriggerEnter(other);
     }

@@ -104,7 +104,8 @@ public class TrapDamage : MonoBehaviour
                 relay.trapType = trapType;
             }
         }
-        if (!disableBehindCamera) return;
+        // Keep authored traps available in these scenes throughout the encounter.
+        if (NewSceneRoad.Applies(this) || gameObject.scene.name == "road" || !disableBehindCamera) return;
         gameplayCamera = Camera.main;
         trapRenderers = GetComponentsInChildren<Renderer>(true);
         trapColliders = GetComponentsInChildren<Collider>(true);

@@ -1107,6 +1107,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 09f0679f502bff54dab59ba008051ec9, type: 3}
+--- !u!1 &93782186 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1963528421491196521, guid: 09f0679f502bff54dab59ba008051ec9, type: 3}
+  m_PrefabInstance: {fileID: 93782185}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &96023412
 GameObject:
   m_ObjectHideFlags: 0
@@ -8120,7 +8125,7 @@ PrefabInstance:
     - target: {fileID: 1070523335512186188, guid: 4d4bfb678088c304d8522e767c7c12c7, type: 3}
       propertyPath: gameOverPanel
       value: 
-      objectReference: {fileID: 0}
+      objectReference: {fileID: 93782186}
     - target: {fileID: 2160120080758237345, guid: 4d4bfb678088c304d8522e767c7c12c7, type: 3}
       propertyPath: m_LocalPosition.x
       value: 5.87277

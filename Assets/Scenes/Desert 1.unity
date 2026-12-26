@@ -2548,6 +2548,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1070523335512186188, guid: 4d4bfb678088c304d8522e767c7c12c7, type: 3}
+      propertyPath: gameOverPanel
+      value: 
+      objectReference: {fileID: 292962614}
     - target: {fileID: 2160120080758237345, guid: 4d4bfb678088c304d8522e767c7c12c7, type: 3}
       propertyPath: m_LocalPosition.x
       value: -38.4

@@ -13,14 +13,29 @@ public class EnemyBunchCollision : MonoBehaviour
     internal bool IsFinalEncounter => endsLevelOnDefeat || name.Equals("final_bunch", StringComparison.OrdinalIgnoreCase) ||
         name.Equals("boss_bunch", StringComparison.OrdinalIgnoreCase);
 
-    internal void MarkFinalEncounter() => endsLevelOnDefeat = true;
+    internal void MarkFinalEncounter()
+    {
+        endsLevelOnDefeat = true;
+        InstallRoadChase();
+    }
+
+    private void InstallRoadChase()
+    {
+        if (gameObject.scene.name == "road" && IsFinalEncounter && !GetComponent<FinalBunchChase>())
+            gameObject.AddComponent<FinalBunchChase>();
+    }
     private static Material burstMaterial;
 
     private Animator[] finalRunners;
     private bool approachingBridge;
 
+    internal bool HasCollided => hasCollided;
+
     private void Awake()
     {
+        // The road finale uses the same encounter logic with an approaching formation.
+        InstallRoadChase();
+
         if (gameObject.scene.name != "level2" || name != "FINAL_bunch") return;
 
         finalRunners = GetComponentsInChildren<Animator>(true);
