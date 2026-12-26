@@ -22,6 +22,7 @@ public sealed class LevelCampaign : MonoBehaviour
     private Button nextButton;
     private Vector3 forward;
     private float finish;
+    private bool stopAtBonusArch;
     private bool completed;
     private bool loading;
     private bool showFallback;
@@ -76,7 +77,10 @@ public sealed class LevelCampaign : MonoBehaviour
     private void Configure(GameObject[] roots)
     {
         // Register the knight and boxer before deciding where this level ends.
+        SnowZombieAttack.Install(crowd);
         RightHookContact.Install(crowd);
+        GolemStoneThrow.Install(crowd);
+        NewSceneRoad.AlignLowPunchTraps(crowd);
         victoryPanel = roots.SelectMany(root => root.GetComponentsInChildren<Transform>(true))
             .FirstOrDefault(item => item.name == "NextLevel")?.gameObject;
         if (victoryPanel)
@@ -94,6 +98,17 @@ public sealed class LevelCampaign : MonoBehaviour
         if (IsGenerated && gameObject.scene.name != Bonus)
             ProceduralDungeon.Generate(gates, traps, forward, regularLevel);
 
+        if (gameObject.scene.name == Bonus)
+        {
+            var arch = roots.SelectMany(root => root.GetComponentsInChildren<Transform>(true))
+                .FirstOrDefault(item => item.name == "Props_14");
+            if (arch)
+            {
+                finish = Vector3.Dot(arch.position, forward) - 0.75f;
+                stopAtBonusArch = true;
+                return;
+            }
+        }
         var marker = roots.FirstOrDefault(root => root.name == "Finish");
         if (marker)
         {
@@ -131,8 +146,24 @@ public sealed class LevelCampaign : MonoBehaviour
 
     private void Update()
     {
-        if (!completed && player.enabled && crowd.CurrentCount > 0 &&
-            Vector3.Dot(player.transform.position, forward) >= finish)
+        if (completed || !player.enabled || crowd.CurrentCount <= 0) return;
+
+        if (stopAtBonusArch)
+        {
+            float leading = crowd.LeadingProgress(forward);
+            if (leading < finish) return;
+            // Correct the last physics step so the front runner stays before the arch.
+            if (player.TryGetComponent(out Rigidbody body))
+            {
+                body.position -= forward * (leading - finish);
+                body.linearVelocity = Vector3.zero;
+                body.angularVelocity = Vector3.zero;
+            }
+            TryComplete(crowd);
+            return;
+        }
+
+        if (Vector3.Dot(player.transform.position, forward) >= finish)
             TryComplete(crowd);
     }
 

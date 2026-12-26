@@ -28,6 +28,9 @@ internal static class ProceduralDungeon
             first.SetOffer(GateController.GateType.Add, random.Next(9, 14));
         }
 
+        // Keep the authored road hazards active, including on generated repeats.
+        if (traps.Any(trap => trap.gameObject.scene.name == "road")) return;
+
         // Use only existing hazard placements, so traps stay on their own theme's road.
         var bombs = traps.Where(trap => trap.trapType == TrapDamage.TrapType.Bomb)
             .OrderBy(trap => Vector3.Dot(trap.transform.position, forward)).ToArray();

@@ -2008,7 +2008,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CrowdManager
   playerPrefab: {fileID: 5621743801511855042, guid: 7360e5f70040bd54881bb6c185dceb5b, type: 3}
-  gameOverPanel: {fileID: 0}
+  gameOverPanel: {fileID: 1182560904}
   prewarmCount: 90
   runnersPerFrame: 3
   spacing: 0.7
@@ -3716,6 +3716,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 09f0679f502bff54dab59ba008051ec9, type: 3}
+--- !u!1 &1182560904 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1963528421491196521, guid: 09f0679f502bff54dab59ba008051ec9, type: 3}
+  m_PrefabInstance: {fileID: 1182560903}
+  m_PrefabAsset: {fileID: 0}
 --- !u!95 &1206120546
 Animator:
   serializedVersion: 7

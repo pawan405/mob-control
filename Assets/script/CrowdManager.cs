@@ -11,6 +11,9 @@ public class CrowdManager : MonoBehaviour
     [Min(0)] public int prewarmCount = 90;
     [Min(1)] public int runnersPerFrame = 3;
     private bool formationDirty;
+    private PlayerControl roadMovement;
+    private readonly Dictionary<GameObject, (float nextSample, float height)> roadSamples =
+        new Dictionary<GameObject, (float, float)>();
     private Transform poolRoot;
     private readonly Stack<GameObject> inactiveRunners = new Stack<GameObject>();
     private readonly Dictionary<GameObject, Animator[]> runnerAnimators = new Dictionary<GameObject, Animator[]>();
@@ -55,6 +58,7 @@ public class CrowdManager : MonoBehaviour
 
     private void Start()
     {
+        roadMovement = GetComponent<PlayerControl>();
         LevelCampaign.EnsureConfigured(this);
         if (gameOverPanel == null)
         {
@@ -84,6 +88,8 @@ public class CrowdManager : MonoBehaviour
         RegisterExistingPlayers();
         RightHookContact.Install(this);
         DesertShooterSetup.Install(this);
+        GolemStoneThrow.Install(this);
+        BonusObstacleMotion.Install(gameObject.scene);
         SpikeRowDamage.Install(gameObject.scene);
         TrapDamage.InstallCutters(gameObject.scene);
         foreach (var root in gameObject.scene.GetRootGameObjects())
@@ -197,6 +203,16 @@ public class CrowdManager : MonoBehaviour
         UpdatePlayerCountUI();
 
         Debug.Log("Players after adding: " + CurrentCount);
+    }
+    internal float LeadingProgress(Vector3 direction)
+    {
+        float leading = Vector3.Dot(transform.position, direction);
+        foreach (var runner in players)
+        {
+            if (!runner || !runner.activeInHierarchy) continue;
+            leading = Mathf.Max(leading, Vector3.Dot(runner.transform.position, direction));
+        }
+        return leading;
     }
     internal GameObject ClosestActiveRunner(Vector3 origin)
     {
@@ -607,6 +623,24 @@ public class CrowdManager : MonoBehaviour
                 continue;
 
             Transform playerTransform = player.transform;
+
+            if (roadMovement && roadMovement.IsRoadAligned)
+            {
+                if (!roadSamples.TryGetValue(player, out var sample) || Time.time >= sample.nextSample)
+                {
+                    target = NewSceneRoad.FormationTarget(transform, target, roadMovement.SpawnX,
+                        roadMovement.RoadHeight, out float delta);
+                    sample = (Time.time + 0.15f + (Time.frameCount & 7) * 0.01f, delta);
+                    roadSamples[player] = sample;
+                }
+                else
+                {
+                    Vector3 world = transform.TransformPoint(target);
+                    world.x = Mathf.Clamp(world.x, roadMovement.SpawnX - 4.25f, roadMovement.SpawnX + 4.25f);
+                    target = transform.InverseTransformPoint(world);
+                }
+                target.y += sample.height / Mathf.Max(0.001f, transform.lossyScale.y);
+            }
 
             Vector3 velocity = velocities[player];
 

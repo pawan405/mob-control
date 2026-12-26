@@ -128,6 +128,9 @@ public class BossCollision : MonoBehaviour
         if (crowd == null) return;
         BeginFight(crowd);
         int playerCount = crowd.CurrentCount;
+        // The zombie resolves the encounter through its animated strikes.
+        if (TryGetComponent(out SnowZombieAttack zombie) && zombie.isActiveAndEnabled)
+            return;
         if (TryGetComponent(out MmaKickContact kick) && kick.isActiveAndEnabled)
         {
             BeginFight(crowd);
