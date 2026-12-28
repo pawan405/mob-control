@@ -209,7 +209,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2328024111115388825, guid: 9cc0af974e368bb4f9aeedbc1a93fa25, type: 3}
       propertyPath: m_text
-      value: +40
+      value: +10
       objectReference: {fileID: 0}
     - target: {fileID: 2378835635708797120, guid: 9cc0af974e368bb4f9aeedbc1a93fa25, type: 3}
       propertyPath: m_text
@@ -225,7 +225,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3317140620376435662, guid: 9cc0af974e368bb4f9aeedbc1a93fa25, type: 3}
       propertyPath: value
-      value: 40
+      value: 10
       objectReference: {fileID: 0}
     - target: {fileID: 3317140620376435662, guid: 9cc0af974e368bb4f9aeedbc1a93fa25, type: 3}
       propertyPath: gateType

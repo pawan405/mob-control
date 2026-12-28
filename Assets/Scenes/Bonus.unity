@@ -6645,8 +6645,8 @@ MonoBehaviour:
   horizontalLimit: 5
   followSpawnHeading: 0
   startAutomatically: 0
-  mobileDragSensitivity: 2
-  mobileSmoothing: 0.045
+  mobileDragSensitivity: 1.25
+  mobileSmoothing: 0.06
 --- !u!114 &810556866
 MonoBehaviour:
   m_ObjectHideFlags: 0
