@@ -12,8 +12,8 @@ public class PlayerControl : MonoBehaviour
     public bool followSpawnHeading;
     public bool startAutomatically;
     [Header("Mobile Drag")]
-    [Range(0.5f, 4f)] public float mobileDragSensitivity = 2f;
-    [Range(0.01f, 0.15f)] public float mobileSmoothing = 0.045f;
+    [Range(0.5f, 4f)] public float mobileDragSensitivity = 1.25f;
+    [Range(0.01f, 0.15f)] public float mobileSmoothing = 0.06f;
 
     private Rigidbody rb;
     private bool isRunning = false;

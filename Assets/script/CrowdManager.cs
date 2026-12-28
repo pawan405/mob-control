@@ -7,6 +7,7 @@ public class CrowdManager : MonoBehaviour
 {
     [Header("Player Settings")]
     public GameObject playerPrefab;
+    [SerializeField, Min(1)] private int startingPlayers = 1;
     [SerializeField] private GameObject gameOverPanel;
     [Min(0)] public int prewarmCount = 90;
     [Min(1)] public int runnersPerFrame = 3;
@@ -86,6 +87,10 @@ public class CrowdManager : MonoBehaviour
             StartCoroutine(PrewarmRunners());
         }
         RegisterExistingPlayers();
+        // Some scenes contain only the inactive runner prefab. Start the crowd
+        // before checking for game over, while preserving any authored runners.
+        if (players.Count == 0 && playerPrefab != null)
+            AddPlayers(Mathf.Max(1, startingPlayers));
         RightHookContact.Install(this);
         DesertShooterSetup.Install(this);
         GolemStoneThrow.Install(this);
@@ -475,14 +480,7 @@ public class CrowdManager : MonoBehaviour
     private void UpdatePlayerCountUI(bool kicked = false)
     {
         displayedCount = CurrentCount;
-        if (PlayerCountManager.Instance != null)
-        {
-            PlayerCountManager.Instance.SetPlayerCount(displayedCount);
-        }
-        else
-        {
-            Debug.LogWarning("PlayerCountManager instance not found!");
-        }
+        PlayerCountManager.SetScenePlayerCount(gameObject.scene, displayedCount);
 
         if (handlesGameOver && displayedCount == 0) EndGame(kicked);
     }
