@@ -4044,7 +4044,7 @@ PrefabInstance:
   m_SourcePrefab: {fileID: 100100000, guid: 09f0679f502bff54dab59ba008051ec9, type: 3}
 --- !u!1 &286457135 stripped
 GameObject:
-  m_CorrespondingSourceObject: {fileID: 1963528421491196521, guid: 09f0679f502bff54dab59ba008051ec9, type: 3}
+  m_CorrespondingSourceObject: {fileID: 3543178727925575438, guid: 09f0679f502bff54dab59ba008051ec9, type: 3}
   m_PrefabInstance: {fileID: 286457134}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &289369994

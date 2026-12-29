@@ -1112,6 +1112,11 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 1963528421491196521, guid: 09f0679f502bff54dab59ba008051ec9, type: 3}
   m_PrefabInstance: {fileID: 93782185}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &93782187 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3543178727925575438, guid: 09f0679f502bff54dab59ba008051ec9, type: 3}
+  m_PrefabInstance: {fileID: 93782185}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &96023412
 GameObject:
   m_ObjectHideFlags: 0
@@ -8122,6 +8127,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 408310686676430801, guid: 4d4bfb678088c304d8522e767c7c12c7, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 4.73
+      objectReference: {fileID: 0}
+    - target: {fileID: 408310686676430801, guid: 4d4bfb678088c304d8522e767c7c12c7, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 62.874954
+      objectReference: {fileID: 0}
+    - target: {fileID: 408310686676430801, guid: 4d4bfb678088c304d8522e767c7c12c7, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 183.36
+      objectReference: {fileID: 0}
     - target: {fileID: 1070523335512186188, guid: 4d4bfb678088c304d8522e767c7c12c7, type: 3}
       propertyPath: gameOverPanel
       value: 
@@ -8170,6 +8187,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: player
       objectReference: {fileID: 0}
+    - target: {fileID: 8672294803526883432, guid: 4d4bfb678088c304d8522e767c7c12c7, type: 3}
+      propertyPath: playerPrefab
+      value: 
+      objectReference: {fileID: 5621743801511855042, guid: 7360e5f70040bd54881bb6c185dceb5b, type: 3}
+    - target: {fileID: 8672294803526883432, guid: 4d4bfb678088c304d8522e767c7c12c7, type: 3}
+      propertyPath: gameOverPanel
+      value: 
+      objectReference: {fileID: 93782187}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -8177,7 +8202,7 @@ PrefabInstance:
   m_SourcePrefab: {fileID: 100100000, guid: 4d4bfb678088c304d8522e767c7c12c7, type: 3}
 --- !u!4 &620730707 stripped
 Transform:
-  m_CorrespondingSourceObject: {fileID: 2160120080758237345, guid: 4d4bfb678088c304d8522e767c7c12c7, type: 3}
+  m_CorrespondingSourceObject: {fileID: 408310686676430801, guid: 4d4bfb678088c304d8522e767c7c12c7, type: 3}
   m_PrefabInstance: {fileID: 620730706}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &630499365

@@ -30,6 +30,7 @@ public sealed class LevelCampaign : MonoBehaviour
     private bool completed;
     private bool loading;
     private GameObject runtimeOverlay;
+    private ProceduralBossEncounter proceduralBoss;
     private Sprite roundedSprite;
     private Sprite artworkSprite;
 
@@ -49,7 +50,17 @@ public sealed class LevelCampaign : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void Register() => SceneManager.sceneLoaded += OnSceneLoaded;
 
-    private static string SceneFor(int number) => Levels[(number - 1) % Levels.Length];
+    private static string SceneFor(int number)
+    {
+        if (number <= Levels.Length) return Levels[(number - 1) % Levels.Length];
+
+        // Start generated levels in the desert and rotate whole themes.
+        // A coprime step visits every theme before the rotation repeats.
+        int generatedIndex = number - Levels.Length - 1;
+        int block = generatedIndex / Levels.Length;
+        int index = (6 + generatedIndex * 5 + block) % Levels.Length;
+        return Levels[index];
+    }
 
     private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
@@ -121,7 +132,17 @@ public sealed class LevelCampaign : MonoBehaviour
         var gates = roots.SelectMany(root => root.GetComponentsInChildren<GateController>()).ToArray();
         var traps = roots.SelectMany(root => root.GetComponentsInChildren<TrapDamage>()).ToArray();
         if (IsGenerated && gameObject.scene.name != Bonus)
+        {
             ProceduralDungeon.Generate(gates, traps, forward, regularLevel);
+            var catalog = Resources.Load<ProceduralContentCatalog>("ProceduralContent");
+            ProceduralScenery.Apply(roots, catalog, ProceduralContentCatalog.Theme(gameObject.scene.name), regularLevel);
+            proceduralBoss = ProceduralBossEncounter.Install(crowd, forward, gates, traps, regularLevel);
+            if (proceduralBoss)
+            {
+                finish = float.PositiveInfinity;
+                return;
+            }
+        }
 
         if (gameObject.scene.name == Bonus)
         {
@@ -140,8 +161,10 @@ public sealed class LevelCampaign : MonoBehaviour
             finish = Vector3.Dot(marker.transform.position, forward);
             return;
         }
-        var bosses = roots.SelectMany(root => root.GetComponentsInChildren<BossCollision>()).ToArray();
-        var bunches = roots.SelectMany(root => root.GetComponentsInChildren<EnemyBunchCollision>()).ToArray();
+        var bosses = roots.SelectMany(root => root.GetComponentsInChildren<BossCollision>())
+            .Where(boss => boss.isActiveAndEnabled).ToArray();
+        var bunches = roots.SelectMany(root => root.GetComponentsInChildren<EnemyBunchCollision>())
+            .Where(bunch => bunch.isActiveAndEnabled).ToArray();
         var lastBunch = bunches.FirstOrDefault(bunch => bunch.IsFinalEncounter);
         if (!lastBunch && bunches.Length > 0)
         {
@@ -172,6 +195,7 @@ public sealed class LevelCampaign : MonoBehaviour
     private void Update()
     {
         if (completed || !player.enabled || crowd.CurrentCount <= 0) return;
+        if (proceduralBoss && !proceduralBoss.Defeated) return;
 
         if (stopAtBonusArch)
         {

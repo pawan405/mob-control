@@ -16,13 +16,15 @@ public class PlayerControl : MonoBehaviour
     [Range(0.01f, 0.15f)] public float mobileSmoothing = 0.06f;
 
     private Rigidbody rb;
+    private CrowdManager crowd;
     private bool isRunning = false;
 
     private float horizontalInput;
     private float targetLateral;
     private float lateralVelocity;
-    private float previousTouchX;
-    private bool trackingTouch;
+    private float previousPointerX;
+    private bool trackingPointer;
+    private bool pointerIsMouse;
     private Vector3 startPosition;
     private Vector3 forward;
     private Vector3 right;
@@ -36,6 +38,7 @@ public class PlayerControl : MonoBehaviour
     private void Awake()
     {
         rb = GetComponent<Rigidbody>();
+        crowd = GetComponent<CrowdManager>();
         if (Application.isMobilePlatform && rb.interpolation == RigidbodyInterpolation.None)
             rb.interpolation = RigidbodyInterpolation.Interpolate;
         startPosition = rb.position;
@@ -56,13 +59,13 @@ public class PlayerControl : MonoBehaviour
         if (rb)
             targetLateral = Vector3.Dot(rb.position - startPosition, right);
         lateralVelocity = 0f;
-        trackingTouch = false;
+        trackingPointer = false;
         horizontalInput = 0f;
     }
 
     private void OnDisable()
     {
-        trackingTouch = false;
+        trackingPointer = false;
         horizontalInput = 0f;
         lateralVelocity = 0f;
     }
@@ -71,7 +74,7 @@ public class PlayerControl : MonoBehaviour
     {
         if (Time.timeScale == 0f)
         {
-            trackingTouch = false;
+            trackingPointer = false;
             horizontalInput = 0f;
             return;
         }
@@ -86,7 +89,7 @@ public class PlayerControl : MonoBehaviour
         if (!isRunning)
         {
             horizontalInput = 0f;
-            trackingTouch = false;
+            trackingPointer = false;
             return;
         }
 
@@ -99,37 +102,50 @@ public class PlayerControl : MonoBehaviour
                 horizontalInput += 1f;
         }
 
-        if (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.isPressed)
+        bool touchDown = Touchscreen.current != null && Touchscreen.current.primaryTouch.press.isPressed;
+        bool mouseDown = false;
+#if UNITY_EDITOR || UNITY_STANDALONE
+        mouseDown = Mouse.current != null && Mouse.current.leftButton.isPressed;
+#endif
+        if (touchDown || mouseDown)
         {
-            float touchX = Touchscreen.current.primaryTouch.position.ReadValue().x;
-            if (trackingTouch)
+            bool isMouse = !touchDown;
+            float pointerX = isMouse ? Mouse.current.position.ReadValue().x
+                : Touchscreen.current.primaryTouch.position.ReadValue().x;
+            if (trackingPointer && pointerIsMouse == isMouse)
             {
-                // Map actual finger travel to track distance, independent of frame rate.
-                float screenFraction = (touchX - previousTouchX) / Mathf.Max(1, Screen.width);
+                // Map pointer travel to track distance, independent of frame rate.
+                float screenFraction = (pointerX - previousPointerX) / Mathf.Max(1, Screen.width);
                 targetLateral = Mathf.Clamp(targetLateral +
                     screenFraction * (2f * horizontalLimit) * mobileDragSensitivity,
                     -horizontalLimit, horizontalLimit);
             }
-            previousTouchX = touchX;
-            trackingTouch = true;
+            previousPointerX = pointerX;
+            pointerIsMouse = isMouse;
+            trackingPointer = true;
             horizontalInput = 0f;
         }
         else
         {
-            trackingTouch = false;
+            trackingPointer = false;
         }
     }
+
+    private float CrowdLimit => Mathf.Max(0.1f, horizontalLimit -
+        (crowd ? Mathf.Min(horizontalLimit * 0.6f, crowd.FormationHalfWidth) : 0f));
 
     private void FixedUpdate()
     {
         if (!isRunning)
             return ;
 
-        if (!trackingTouch && horizontalInput != 0f)
+        if (!trackingPointer && horizontalInput != 0f)
         {
             targetLateral = Mathf.Clamp(targetLateral + horizontalInput * sideSpeed * Time.fixedDeltaTime,
                 -horizontalLimit, horizontalLimit);
         }
+
+        targetLateral = Mathf.Clamp(targetLateral, -CrowdLimit, CrowdLimit);
 
         float lateralNow = Vector3.Dot(rb.position - startPosition, right);
         float lateralNext = Mathf.SmoothDamp(lateralNow, targetLateral, ref lateralVelocity,
