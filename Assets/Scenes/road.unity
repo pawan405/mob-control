@@ -10947,6 +10947,8 @@ MonoBehaviour:
   horizontalLimit: 5
   followSpawnHeading: 0
   startAutomatically: 0
+  mobileDragSensitivity: 1.25
+  mobileSmoothing: 0.06
 --- !u!114 &1717631924
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10960,6 +10962,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CrowdManager
   playerPrefab: {fileID: 5621743801511855042, guid: 7360e5f70040bd54881bb6c185dceb5b, type: 3}
+  startingPlayers: 1
   gameOverPanel: {fileID: 1981741940}
   prewarmCount: 90
   runnersPerFrame: 3
@@ -12769,7 +12772,7 @@ PrefabInstance:
   m_SourcePrefab: {fileID: 100100000, guid: 09f0679f502bff54dab59ba008051ec9, type: 3}
 --- !u!1 &1981741940 stripped
 GameObject:
-  m_CorrespondingSourceObject: {fileID: 1963528421491196521, guid: 09f0679f502bff54dab59ba008051ec9, type: 3}
+  m_CorrespondingSourceObject: {fileID: 3543178727925575438, guid: 09f0679f502bff54dab59ba008051ec9, type: 3}
   m_PrefabInstance: {fileID: 1981741939}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1994497583

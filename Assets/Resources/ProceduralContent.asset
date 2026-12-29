@@ -1,0 +1,139 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7928e10ed7474ca7893c97c89a76841c, type: 3}
+  m_Name: ProceduralContent
+  m_EditorClassIdentifier: Assembly-CSharp::ProceduralContentCatalog
+  bosses:
+  - prefab: {fileID: 3064182496570947963, guid: caeedfe0abbfd0d4582a904b56700127, type: 3}
+    idle: {fileID: 0}
+    attack: {fileID: 0}
+    death: {fileID: 0}
+    baseTexture: {fileID: 2800000, guid: 550ff81b895948269f21a439824661b5, type: 3}
+    theme: dungeon
+  - prefab: {fileID: 3064182496570947963, guid: 47f6a8f66346bd242a8f304feb9aa476, type: 3}
+    idle: {fileID: 0}
+    attack: {fileID: 0}
+    death: {fileID: 0}
+    baseTexture: {fileID: 2800000, guid: f5999ddef444471d8215cee7bd3c2791, type: 3}
+    theme: desert
+  - prefab: {fileID: 3064182496570947963, guid: b1140348f91dcee4f854e69fb0af0737, type: 3}
+    idle: {fileID: 0}
+    attack: {fileID: 0}
+    death: {fileID: 0}
+    baseTexture: {fileID: 2800000, guid: 2fed7f1680497584a9828d5d1a0ffb8b, type: 3}
+    theme: snow
+  - prefab: {fileID: 3064182496570947963, guid: 2ee6994c02e56834e9231bf1627d2b49, type: 3}
+    idle: {fileID: 0}
+    attack: {fileID: 0}
+    death: {fileID: 0}
+    baseTexture: {fileID: 2800000, guid: 394763fb172a9f34cb7a2e0dc9a51c05, type: 3}
+    theme: island
+  - prefab: {fileID: 7670884040645009316, guid: 04a828f3c2d9ae441b35294c82da7220, type: 3}
+    idle: {fileID: 0}
+    attack: {fileID: 0}
+    death: {fileID: 0}
+    baseTexture: {fileID: 2800000, guid: 0184d1df8dfeb574e86d7b12c0e1cd99, type: 3}
+    theme: nature
+  scenery:
+  - prefab: {fileID: 5215310667293812571, guid: b7d5a31e2b3908746b39720151582136, type: 3}
+    theme: desert
+    kind: building
+  - prefab: {fileID: 1896924986970583323, guid: 41435389b060aac45929f968c7e64a12, type: 3}
+    theme: desert
+    kind: building
+  - prefab: {fileID: 1695477901814818303, guid: 0faca65c8f14644408f4114d41941bc2, type: 3}
+    theme: desert
+    kind: building
+  - prefab: {fileID: 8767245324751074404, guid: d800a4f4583b26248a0986838df623c6, type: 3}
+    theme: desert
+    kind: building
+  - prefab: {fileID: 8539761585063618254, guid: 63e0a48ed294278458fa101f87f50a76, type: 3}
+    theme: desert
+    kind: tree
+  - prefab: {fileID: 3038328476005735148, guid: f94f1afb3f828eb438a87f71c51b2516, type: 3}
+    theme: desert
+    kind: tree
+  - prefab: {fileID: 1610710955308048, guid: 340abaf0ec65aa642afbe22e18b0e31f, type: 3}
+    theme: dungeon
+    kind: building
+  - prefab: {fileID: 1026757481644544, guid: a6203d28eee940e46805d17adbb401e2, type: 3}
+    theme: dungeon
+    kind: pillar
+  - prefab: {fileID: 1544086414475068, guid: c44079fbf7091444bb884a0ccf7d84ac, type: 3}
+    theme: dungeon
+    kind: pillar
+  - prefab: {fileID: 5030231515337382016, guid: 83b081522f15df64cb4f8b5416eccdec, type: 3}
+    theme: dungeon
+    kind: wallDecor
+  - prefab: {fileID: 510141063021254879, guid: 7a937ee5bc40ba142a195e3a41fa7258, type: 3}
+    theme: dungeon
+    kind: wallDecor
+  - prefab: {fileID: 1372843188443888, guid: 6083fd8d1fc3abe4cba8b091cfdec328, type: 3}
+    theme: snow
+    kind: building
+  - prefab: {fileID: 1460546751964496, guid: 02392c8ccbd380247b6066a73eb5209b, type: 3}
+    theme: snow
+    kind: tree
+  - prefab: {fileID: 1918419700197574, guid: d23427eb0e5fcf9469c73a7e55668ade, type: 3}
+    theme: snow
+    kind: tree
+  - prefab: {fileID: 1990558428345074, guid: c78c919bddc999441b9240e095cd3b3b, type: 3}
+    theme: snow
+    kind: tree
+  - prefab: {fileID: 1301471608553478, guid: 3baa12ad422f7614299673cc8202de8b, type: 3}
+    theme: snow
+    kind: tree
+  - prefab: {fileID: 315445012725575869, guid: f56f01b115c934b64989066fa476eca6, type: 3}
+    theme: island
+    kind: building
+  - prefab: {fileID: 7274006608661370056, guid: 9746979f59e694feab90f89d54d783b0, type: 3}
+    theme: island
+    kind: building
+  - prefab: {fileID: 5720404016215849147, guid: 3dd5ac78e5f8a442c94ffa793d1b7ff1, type: 3}
+    theme: island
+    kind: tree
+  - prefab: {fileID: 8495513324701328381, guid: 6cb72a3a9142647be8a73b9b0658c5b7, type: 3}
+    theme: island
+    kind: tree
+  - prefab: {fileID: 8683957029240424534, guid: c7caa2f0848385e4dbb7207aafff9083, type: 3}
+    theme: nature
+    kind: tree
+  - prefab: {fileID: 6408088417123088600, guid: 102ae1b2bde53be408885dc0339953be, type: 3}
+    theme: nature
+    kind: tree
+  - prefab: {fileID: 2704845279297483752, guid: cebec71bc03dab04a9737d73b17bd717, type: 3}
+    theme: nature
+    kind: tree
+  - prefab: {fileID: 1772254238616651352, guid: c084cf36ab98bc744b52d644bd47507e, type: 3}
+    theme: nature
+    kind: tree
+  - prefab: {fileID: 5029579864058409951, guid: 19b62b92f59219c4ba385a8491763d58, type: 3}
+    theme: nature
+    kind: tree
+  - prefab: {fileID: 4738623357398943948, guid: f940303f5628d9448b4da9963502eb77, type: 3}
+    theme: nature
+    kind: rock
+  - prefab: {fileID: 3857470564036026603, guid: 4377e2d637f1bb94cbb3cda3ce363cc8, type: 3}
+    theme: nature
+    kind: rock
+  - prefab: {fileID: 5406960825963406704, guid: 83a8bcb3cfd97a94aa3abac7d3d83412, type: 3}
+    theme: nature
+    kind: rock
+  - prefab: {fileID: 3412685142142039935, guid: 75d7f92b0920f2749b5c294f89c40ea4, type: 3}
+    theme: nature
+    kind: rock
+  - prefab: {fileID: 5941895110294340510, guid: 650470a567816ba44b9681db1eeb3e7b, type: 3}
+    theme: nature
+    kind: rock
+  - prefab: {fileID: 7152364659311677272, guid: 031f179d39054a14fbd0a25654de9def, type: 3}
+    theme: nature
+    kind: rock

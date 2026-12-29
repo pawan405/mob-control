@@ -162,7 +162,11 @@ public class BossCollision : MonoBehaviour
             // Player loses
             Debug.Log("PLAYER DEFEATED!");
             player.enabled = false;
-            if (LevelCampaign.Includes(gameObject.scene.name)) crowd.EndGame();
+            if (LevelCampaign.Includes(gameObject.scene.name))
+            {
+                crowd.BlastRunners(transform.position, crowd.CurrentCount);
+                crowd.EndGame(true);
+            }
 
             // Stop player movement
             Debug.Log("GAME OVER!");

@@ -7,11 +7,13 @@ public class CrowdManager : MonoBehaviour
 {
     [Header("Player Settings")]
     public GameObject playerPrefab;
+    [SerializeField, Min(1)] private int maxPlayers = 120;
     [SerializeField, Min(1)] private int startingPlayers = 1;
     [SerializeField] private GameObject gameOverPanel;
     [Min(0)] public int prewarmCount = 90;
     [Min(1)] public int runnersPerFrame = 3;
     private bool formationDirty;
+    private Vector3 formationOrigin;
     private PlayerControl roadMovement;
     private readonly Dictionary<GameObject, (float nextSample, float height)> roadSamples =
         new Dictionary<GameObject, (float, float)>();
@@ -48,6 +50,9 @@ public class CrowdManager : MonoBehaviour
     private readonly Dictionary<GameObject, Vector3> velocities =
         new Dictionary<GameObject, Vector3>();
 
+    private float formationHalfWidth;
+    internal float FormationHalfWidth => formationHalfWidth;
+
     public int CurrentCount
     {
         get
@@ -82,7 +87,7 @@ public class CrowdManager : MonoBehaviour
         poolRoot = new GameObject("RunnerPool").transform;
         poolRoot.SetParent(transform, false);
         poolRoot.gameObject.SetActive(false);
-        if (playerPrefab != null)
+        if (playerPrefab != null && !playerPrefab.GetComponentInChildren<CrowdManager>(true))
         {
             StartCoroutine(PrewarmRunners());
         }
@@ -92,7 +97,8 @@ public class CrowdManager : MonoBehaviour
         if (players.Count == 0 && playerPrefab != null)
             AddPlayers(Mathf.Max(1, startingPlayers));
         RightHookContact.Install(this);
-        DesertShooterSetup.Install(this);
+        // The authored Desert 1 boss controls shooting there. The lowercase
+        // desert scene should not create a gun encounter automatically.
         GolemStoneThrow.Install(this);
         BonusObstacleMotion.Install(gameObject.scene);
         SpikeRowDamage.Install(gameObject.scene);
@@ -157,10 +163,19 @@ public class CrowdManager : MonoBehaviour
                 players.Add(child.gameObject);
             }
         }
+        formationOrigin = new Vector3(0f, groundOffset, 0f);
+        if (gameObject.scene.name == "desert" && players.Count > 0)
+        {
+            formationOrigin = players[0].transform.localPosition;
+            formationOrigin.x = 0f;
+        }
     }
 
     private GameObject CreateRunner()
     {
+        if (!playerPrefab || playerPrefab.GetComponentInChildren<CrowdManager>(true))
+            throw new System.InvalidOperationException(
+                "Player Prefab must be the individual runner prefab, not the crowd root.");
         GameObject runner = Instantiate(playerPrefab, poolRoot);
         runner.SetActive(false);
         runner.tag = "Player";
@@ -174,9 +189,12 @@ public class CrowdManager : MonoBehaviour
         if (gameOver || amount <= 0)
             return;
 
-        if (playerPrefab == null)
+        amount = Mathf.Min(amount, Mathf.Max(0, maxPlayers - CurrentCount));
+        if (amount == 0) return;
+
+        if (playerPrefab == null || playerPrefab.GetComponentInChildren<CrowdManager>(true))
         {
-            Debug.LogError("Player Prefab is not assigned!");
+            Debug.LogError("Assign the individual runner prefab to Player Prefab. The crowd root cannot be used.");
             return;
         }
 
@@ -188,9 +206,9 @@ public class CrowdManager : MonoBehaviour
             newPlayer.transform.localScale = playerPrefab.transform.localScale;
 
             newPlayer.transform.localPosition = new Vector3(
-                Random.Range(-0.1f, 0.1f),
-                groundOffset,
-                Random.Range(-0.1f, 0.1f)
+                formationOrigin.x + Random.Range(-0.1f, 0.1f),
+                formationOrigin.y,
+                formationOrigin.z + Random.Range(-0.1f, 0.1f)
             );
 
             newPlayer.SetActive(true);
@@ -459,7 +477,7 @@ public class CrowdManager : MonoBehaviour
             return;
 
         int oldCount = CurrentCount;
-        int targetCount = oldCount * multiplier;
+        int targetCount = (int)System.Math.Min((long)maxPlayers, (long)oldCount * multiplier);
 
         AddPlayers(targetCount - oldCount);
     }
@@ -534,36 +552,69 @@ public class CrowdManager : MonoBehaviour
     {
         formationDirty = false;
         players.RemoveAll(p => p == null);
-
-        targets.Clear();
-        velocities.Clear();
-
         int count = CurrentCount;
-
         if (count == 0)
-            return;
-
-        float radius = Mathf.Max(
-            minimumRadius,
-            spacing * Mathf.Sqrt(count / Mathf.PI) * 1.25f
-        );
-
-        List<Vector3> usedPositions = new List<Vector3>();
-
-        for (int i = 0; i < count; i++)
         {
-            Vector3 position = FindFreePosition(
-                radius,
-                usedPositions
-            );
-
-            usedPositions.Add(position);
-
-            GameObject player = players[i];
-
-            targets[player] = position;
-            velocities[player] = Vector3.zero;
+            formationHalfWidth = 0f;
+            targets.Clear();
+            velocities.Clear();
+            return;
         }
+
+        // Keep the crowd narrow enough for the track, extending it along
+        // the road as the count grows. Preserve existing occupied slots.
+        float step = Mathf.Clamp(spacing, 0.35f, 1.25f);
+        const float halfWidth = 2f;
+        int columns = Mathf.Max(1, Mathf.FloorToInt(2f * halfWidth / step));
+        int rows = Mathf.CeilToInt((float)count / columns) + 2;
+        int extentX = Mathf.CeilToInt(halfWidth / step) + 1;
+        var slots = new List<Vector3>();
+        for (int row = -rows; row <= rows; row++)
+        for (int col = -extentX; col <= extentX; col++)
+        {
+            float x = (col + ((row & 1) == 0 ? 0f : 0.5f)) * step;
+            if (Mathf.Abs(x) > halfWidth) continue;
+            slots.Add(formationOrigin + new Vector3(x, 0f, row * step * 0.8660254f));
+        }
+        slots.Sort((a, b) =>
+        {
+            float Distance(Vector3 v) => (v.x - formationOrigin.x) * (v.x - formationOrigin.x)
+                + (v.z - formationOrigin.z) * (v.z - formationOrigin.z);
+            int distance = Distance(a).CompareTo(Distance(b));
+            if (distance != 0) return distance;
+            int x = a.x.CompareTo(b.x);
+            return x != 0 ? x : a.z.CompareTo(b.z);
+        });
+        slots.RemoveRange(count, slots.Count - count);
+        formationHalfWidth = 0f;
+        foreach (var slot in slots)
+            formationHalfWidth = Mathf.Max(formationHalfWidth, Mathf.Abs(slot.x - formationOrigin.x));
+        var available = new HashSet<Vector3>(slots);
+        var assigned = new HashSet<GameObject>();
+        foreach (var player in players)
+        {
+            if (targets.TryGetValue(player, out var oldTarget) && available.Remove(oldTarget))
+                assigned.Add(player);
+        }
+        foreach (var player in players)
+        {
+            if (assigned.Contains(player)) continue;
+            Vector3 nearest = Vector3.zero;
+            float best = float.PositiveInfinity;
+            foreach (var slot in available)
+            {
+                float distance = (player.transform.localPosition - slot).sqrMagnitude;
+                if (distance < best) { best = distance; nearest = slot; }
+            }
+            if (available.Remove(nearest)) targets[player] = nearest;
+        }
+        var live = new HashSet<GameObject>(players);
+        foreach (var key in new List<GameObject>(targets.Keys))
+            if (!live.Contains(key)) targets.Remove(key);
+        foreach (var key in new List<GameObject>(velocities.Keys))
+            if (!live.Contains(key)) velocities.Remove(key);
+        foreach (var player in players)
+            if (!velocities.ContainsKey(player)) velocities[player] = Vector3.zero;
     }
 
     private Vector3 FindFreePosition(
