@@ -272,6 +272,13 @@ public class GateController : MonoBehaviour
         );
     }
 
+    private void OnTriggerStay(Collider other)
+    {
+        // The crowd may shift into the selected lane while already in the row.
+        if (!activated && ((pairedGate && (gameObject.scene.name == "level2" || gameObject.scene.name == "road")) ||
+            gameObject.scene.name == "desert"))
+            OnTriggerEnter(other);
+    }
 
     private Vector3 GateCenter() => TryGetComponent(out BoxCollider box) && box.enabled
         ? box.bounds.center : transform.position;
