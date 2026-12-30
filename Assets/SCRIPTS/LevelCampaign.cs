@@ -2,15 +2,19 @@ using System;
 using System.Collections;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem.UI;
+#endif
 
 public sealed class LevelCampaign : MonoBehaviour
 {
     private static readonly string[] Levels =
     {
-        "level1", "level2", "LEVEL 3", "Level4", "desert", "Desert 1",
-        "desert 2", "dungeon", "dungeon2", "snow", "road", "New Scene"
+        "desert", "dungeon", "Desert 1", "dungeon2", "desert 2", "snow",
+        "level1", "road", "level2", "New Scene", "LEVEL 3", "Level4"
     };
 
     private const string Bonus = "Bonus";
@@ -61,12 +65,16 @@ public sealed class LevelCampaign : MonoBehaviour
     private bool stopAtBonusArch;
     private bool completed;
     private bool loading;
-    private bool showFallback;
+    private GameObject runtimeOverlay;
+    private ProceduralBossEncounter proceduralBoss;
+    private Sprite roundedSprite;
+    private Sprite artworkSprite;
 
 
     internal static bool Includes(string scene) =>
         scene == Bonus || Array.IndexOf(Levels, scene) >= 0;
 
+    internal static string FirstLevel => Levels[0];
     internal static bool IsGenerated => regularLevel > Levels.Length;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -80,15 +88,43 @@ public sealed class LevelCampaign : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void Register() => SceneManager.sceneLoaded += OnSceneLoaded;
 
-    private static string SceneFor(int number) => Levels[(number - 1) % Levels.Length];
+    private static string SceneFor(int number)
+    {
+        if (number <= Levels.Length) return Levels[(number - 1) % Levels.Length];
+
+        // Start generated levels in the desert and rotate whole themes.
+        // A coprime step visits every theme before the rotation repeats.
+        int generatedIndex = number - Levels.Length - 1;
+        int block = generatedIndex / Levels.Length;
+        int index = (generatedIndex * 5 + block) % Levels.Length;
+        return Levels[index];
+    }
 
     private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
+        if (mode == LoadSceneMode.Single) RemoveDuplicateEventSystems(scene);
         if (!Includes(scene.name) || mode != LoadSceneMode.Single) return;
         var manager = scene.GetRootGameObjects()
             .SelectMany(root => root.GetComponentsInChildren<CrowdManager>())
             .FirstOrDefault(item => item.GetComponent<PlayerControl>());
         if (manager) EnsureConfigured(manager);
+    }
+
+    private static void RemoveDuplicateEventSystems(Scene scene)
+    {
+        var systems = scene.GetRootGameObjects()
+            .SelectMany(root => root.GetComponentsInChildren<EventSystem>(true))
+            .Where(system => system.isActiveAndEnabled).ToArray();
+        if (systems.Length < 2) return;
+#if ENABLE_INPUT_SYSTEM
+        var keep = systems.FirstOrDefault(system =>
+            system.TryGetComponent(out InputSystemUIInputModule input) && input.isActiveAndEnabled);
+#else
+        var keep = systems.FirstOrDefault(system => system.GetComponent<BaseInputModule>());
+#endif
+        if (!keep) keep = systems[0];
+        foreach (var system in systems)
+            if (system != keep) system.enabled = false;
     }
 
     internal static void EnsureConfigured(CrowdManager manager)
@@ -123,8 +159,9 @@ public sealed class LevelCampaign : MonoBehaviour
         if (victoryPanel)
         {
             victoryPanel.SetActive(false);
-            nextButton = victoryPanel.GetComponentsInChildren<Button>(true)
-                .FirstOrDefault(item => string.Equals(item.name, "next", StringComparison.OrdinalIgnoreCase));
+            var buttons = victoryPanel.GetComponentsInChildren<Button>(true);
+            nextButton = buttons.FirstOrDefault(item =>
+                string.Equals(item.name, "next", StringComparison.OrdinalIgnoreCase)) ?? buttons.FirstOrDefault();
             if (nextButton) nextButton.onClick.AddListener(Advance);
         }
 
@@ -133,7 +170,18 @@ public sealed class LevelCampaign : MonoBehaviour
         var gates = roots.SelectMany(root => root.GetComponentsInChildren<GateController>()).ToArray();
         var traps = roots.SelectMany(root => root.GetComponentsInChildren<TrapDamage>()).ToArray();
         if (IsGenerated && gameObject.scene.name != Bonus)
+        {
             ProceduralDungeon.Generate(gates, traps, forward, regularLevel);
+            var catalog = Resources.Load<ProceduralContentCatalog>("ProceduralContent");
+            ProceduralScenery.Apply(roots, catalog, ProceduralContentCatalog.Theme(gameObject.scene.name), regularLevel);
+            ProceduralArrowBunch.Install(crowd, catalog, forward);
+            proceduralBoss = ProceduralBossEncounter.Install(crowd, forward, gates, traps, regularLevel);
+            if (proceduralBoss)
+            {
+                finish = float.PositiveInfinity;
+                return;
+            }
+        }
 
         if (gameObject.scene.name == Bonus)
         {
@@ -152,8 +200,10 @@ public sealed class LevelCampaign : MonoBehaviour
             finish = Vector3.Dot(marker.transform.position, forward);
             return;
         }
-        var bosses = roots.SelectMany(root => root.GetComponentsInChildren<BossCollision>()).ToArray();
-        var bunches = roots.SelectMany(root => root.GetComponentsInChildren<EnemyBunchCollision>()).ToArray();
+        var bosses = roots.SelectMany(root => root.GetComponentsInChildren<BossCollision>())
+            .Where(boss => boss.isActiveAndEnabled).ToArray();
+        var bunches = roots.SelectMany(root => root.GetComponentsInChildren<EnemyBunchCollision>())
+            .Where(bunch => bunch.isActiveAndEnabled).ToArray();
         var lastBunch = bunches.FirstOrDefault(bunch => bunch.IsFinalEncounter);
         if (!lastBunch && bunches.Length > 0)
         {
@@ -184,6 +234,7 @@ public sealed class LevelCampaign : MonoBehaviour
     private void Update()
     {
         if (completed || !player.enabled || crowd.CurrentCount <= 0) return;
+        if (proceduralBoss && !proceduralBoss.Defeated) return;
 
         if (stopAtBonusArch)
         {
@@ -264,27 +315,155 @@ public sealed class LevelCampaign : MonoBehaviour
     private IEnumerator ShowVictory()
     {
         yield return new WaitForSecondsRealtime(0.55f);
-        if (victoryPanel && nextButton)
+        if (victoryPanel && nextButton && victoryPanel.GetComponentInParent<Canvas>(true))
         {
-            // The artwork and button can sit inside an inactive child of NextLevel.
+            // Restore the entire path to the Canvas, including inactive artwork.
             for (Transform node = nextButton.transform; node != victoryPanel.transform; node = node.parent)
                 node.gameObject.SetActive(true);
             victoryPanel.SetActive(true);
+            Canvas canvas = victoryPanel.GetComponentInParent<Canvas>(true);
+            for (Transform node = victoryPanel.transform.parent; node != null; node = node.parent)
+            {
+                node.gameObject.SetActive(true);
+                if (node == canvas.transform) break;
+            }
+            canvas.enabled = true;
+            nextButton.interactable = true;
+            if (!nextButton.gameObject.activeInHierarchy)
+                CreateVictoryOverlay();
         }
         else
         {
-            showFallback = true;
+            CreateVictoryOverlay();
         }
+        EnsureEventSystem();
     }
 
-    private void OnGUI()
+    private static void EnsureEventSystem()
     {
-        if (!showFallback) return;
-        var panel = new Rect((Screen.width - 240f) * 0.5f, (Screen.height - 110f) * 0.5f, 240f, 110f);
-        string title = gameObject.scene.name == Bonus ? "Bonus Complete" : $"Level {regularLevel} Complete";
-        GUI.Box(panel, title);
-        if (GUI.Button(new Rect(panel.x + 25f, panel.y + 48f, 190f, 42f), "Next Level"))
-            Advance();
+        var events = EventSystem.current;
+        if (!events)
+        {
+            var go = new GameObject("Victory EventSystem", typeof(EventSystem));
+            events = go.GetComponent<EventSystem>();
+        }
+#if ENABLE_INPUT_SYSTEM
+        var input = events.GetComponent<InputSystemUIInputModule>();
+        if (!input)
+        {
+            var legacy = events.GetComponent<StandaloneInputModule>();
+            if (legacy) legacy.enabled = false;
+            input = events.gameObject.AddComponent<InputSystemUIInputModule>();
+        }
+        input.enabled = true;
+#else
+        if (!events.GetComponent<BaseInputModule>())
+            events.gameObject.AddComponent<StandaloneInputModule>();
+#endif
+    }
+
+    private void CreateVictoryOverlay()
+    {
+        if (runtimeOverlay) return;
+        runtimeOverlay = new GameObject("Level Complete UI", typeof(RectTransform),
+            typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+        SceneManager.MoveGameObjectToScene(runtimeOverlay, gameObject.scene);
+        var canvas = runtimeOverlay.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 30000;
+        var scaler = runtimeOverlay.GetComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1080, 1920);
+        scaler.matchWidthOrHeight = 0.5f;
+
+        Image shade = MakeImage("Backdrop", runtimeOverlay.transform, new Color(0.02f, 0.05f, 0.14f, 0.65f));
+        shade.rectTransform.anchorMin = Vector2.zero;
+        shade.rectTransform.anchorMax = Vector2.one;
+        shade.rectTransform.offsetMin = shade.rectTransform.offsetMax = Vector2.zero;
+        Image panel = MakeImage("Panel", shade.transform, new Color(0.025f, 0.25f, 0.65f, 1f));
+        Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        var artwork = Resources.Load<Texture2D>("NextLevelPanel");
+        if (artwork)
+        {
+            artworkSprite = Sprite.Create(artwork, new Rect(0, 0, artwork.width, artwork.height),
+                new Vector2(0.5f, 0.5f));
+            panel.sprite = artworkSprite;
+            panel.color = Color.white;
+            float height = 780f * artwork.height / artwork.width;
+            Center(panel.rectTransform, new Vector2(780, height), Vector2.zero);
+        }
+        else
+        {
+            Center(panel.rectTransform, new Vector2(800, 490), Vector2.zero);
+            Round(panel);
+            string title = gameObject.scene.name == Bonus ? "BONUS COMPLETE!" : "LEVEL COMPLETE!";
+            MakeLabel("Title", panel.transform, title, font, 64, new Vector2(760, 130), new Vector2(0, 110));
+        }
+        Image buttonImage = MakeImage("Next Level", panel.transform, new Color(0.18f, 0.72f, 0.05f, 1f));
+        Center(buttonImage.rectTransform, new Vector2(570, 112),
+            new Vector2(0, artwork ? -panel.rectTransform.sizeDelta.y * 0.385f : -115));
+        Round(buttonImage);
+        var button = buttonImage.gameObject.AddComponent<Button>();
+        button.targetGraphic = buttonImage;
+        button.onClick.AddListener(Advance);
+        MakeLabel("Label", buttonImage.transform, "NEXT LEVEL", font, 44, new Vector2(550, 100), Vector2.zero);
+    }
+
+    private static Image MakeImage(string name, Transform parent, Color color)
+    {
+        var go = new GameObject(name, typeof(RectTransform), typeof(Image));
+        go.transform.SetParent(parent, false);
+        var image = go.GetComponent<Image>();
+        image.color = color;
+        return image;
+    }
+
+    private static void Center(RectTransform rect, Vector2 size, Vector2 offset)
+    {
+        rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+        rect.sizeDelta = size;
+        rect.anchoredPosition = offset;
+    }
+
+    private static void MakeLabel(string name, Transform parent, string value, Font font,
+        int size, Vector2 dimensions, Vector2 offset)
+    {
+        var go = new GameObject(name, typeof(RectTransform), typeof(Text));
+        go.transform.SetParent(parent, false);
+        var label = go.GetComponent<Text>();
+        Center(label.rectTransform, dimensions, offset);
+        label.font = font;
+        label.fontSize = size;
+        label.fontStyle = FontStyle.Bold;
+        label.alignment = TextAnchor.MiddleCenter;
+        label.color = Color.white;
+        label.raycastTarget = false;
+        label.text = value;
+    }
+
+    private void Round(Image image)
+    {
+        if (!roundedSprite)
+        {
+            const int size = 48;
+            const float radius = 12f;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            var pixels = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float dx = Mathf.Max(radius - x - 0.5f, x + 0.5f - (size - radius), 0f);
+                float dy = Mathf.Max(radius - y - 0.5f, y + 0.5f - (size - radius), 0f);
+                byte alpha = (byte)(255f * Mathf.Clamp01(radius + 0.5f - Mathf.Sqrt(dx * dx + dy * dy)));
+                pixels[y * size + x] = new Color32(255, 255, 255, alpha);
+            }
+            texture.SetPixels32(pixels);
+            texture.Apply();
+            roundedSprite = Sprite.Create(texture, new Rect(0, 0, size, size),
+                new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(16, 16, 16, 16));
+        }
+        image.sprite = roundedSprite;
+        image.type = Image.Type.Sliced;
     }
 
     //private void Advance()
@@ -353,6 +532,14 @@ public sealed class LevelCampaign : MonoBehaviour
 
     private void OnDestroy()
     {
+        if (runtimeOverlay) Destroy(runtimeOverlay);
+        if (artworkSprite) Destroy(artworkSprite);
+        if (roundedSprite)
+        {
+            var texture = roundedSprite.texture;
+            Destroy(roundedSprite);
+            if (texture) Destroy(texture);
+        }
         if (current != this) return;
         current = null;
         if (completed) Time.timeScale = 1f;

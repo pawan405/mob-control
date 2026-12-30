@@ -10,6 +10,7 @@ public sealed class SnowZombieAttack : MonoBehaviour
     private Collider body;
     private float previousPhase = -1f;
     private bool hitThisSwing;
+    private float contactWait;
 
     internal static void Install(CrowdManager crowd)
     {
@@ -69,7 +70,31 @@ public sealed class SnowZombieAttack : MonoBehaviour
             if (runner && Vector3.Distance(runner.transform.position + Vector3.up * 0.8f, point) <= radius)
             {
                 hitThisSwing = true;
+                contactWait = 0f;
                 boss.Strike(point, 1);
+            }
+        }
+        if (!boss.Fighting || !crowd)
+        {
+            contactWait = 0f;
+        }
+        else
+        {
+            contactWait += Time.deltaTime;
+            // The root trigger has already established contact. Some rigs have
+            // a hand path outside the stopped crowd, so resolve the swing once
+            // the contact window has elapsed as well.
+            float interval = Mathf.Clamp(state.length * 0.8f, 0.65f, 2f);
+            if (contactWait >= interval && (phase >= 0.65f || contactWait >= interval * 1.5f))
+            {
+                Vector3 origin = body ? body.bounds.center : transform.position;
+                GameObject runner = crowd.ClosestActiveRunner(origin);
+                if (runner)
+                {
+                    contactWait = 0f;
+                    hitThisSwing = true;
+                    boss.Strike(runner.transform.position, 1);
+                }
             }
         }
         if (!state.loop && state.normalizedTime >= 0.99f)
