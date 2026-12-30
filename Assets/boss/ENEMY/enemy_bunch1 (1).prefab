@@ -32,7 +32,6 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 1197845286384893915}
   - {fileID: 3298039687151519427}
   - {fileID: 6941738864089332978}
   - {fileID: 7788845503182832091}
@@ -46,6 +45,7 @@ Transform:
   - {fileID: 6143659303245486943}
   - {fileID: 4359406068080802271}
   - {fileID: 3227303926394624196}
+  - {fileID: 1197845286384893915}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &7026698204698148509
@@ -60,6 +60,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 900d1e11503eedc41b4dc6be9ae5b28f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyBunchCollision
+  playerColor: {r: 0.05, g: 0.55, b: 1, a: 1}
+  enemyColor: {r: 1, g: 0.08, b: 0.06, a: 1}
+  pieces: 12
+  endsLevelOnDefeat: 0
 --- !u!54 &4298321881479180799
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -260,7 +264,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: f1b99f3ea3a2d3b49b5077e8f28d0723, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -16.38649
+      value: 7.86351
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: f1b99f3ea3a2d3b49b5077e8f28d0723, type: 3}
       propertyPath: m_LocalPosition.y

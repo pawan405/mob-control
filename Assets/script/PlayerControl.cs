@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 public class PlayerControl : MonoBehaviour
 {
     [Header("Movement Settings")]
-    public float forwardSpeed = 5f;
+    public float forwardSpeed = 7f;
     public float sideSpeed = 8f;
     public float horizontalLimit = 3.2f;
     public bool followSpawnHeading;

@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7928e10ed7474ca7893c97c89a76841c, type: 3}
   m_Name: ProceduralContent
   m_EditorClassIdentifier: Assembly-CSharp::ProceduralContentCatalog
+  arrowEnemyBunch: {fileID: 797826865979506936, guid: a3557c4462ec1bf44bb9d3dd15631dad, type: 3}
   bosses:
   - prefab: {fileID: 3064182496570947963, guid: caeedfe0abbfd0d4582a904b56700127, type: 3}
     idle: {fileID: 0}

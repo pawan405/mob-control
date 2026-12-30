@@ -1053,8 +1053,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Size: {x: 1, y: 1, z: 1.0000002}
+  m_Center: {x: 2.4387319e-14, y: 0, z: -0.00000007152558}
 --- !u!54 &69932108
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -8145,9 +8145,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9b1b2940f1f5f834c81a8ef66c2aaf5d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerControl
-  forwardSpeed: 10
+  forwardSpeed: 12
   sideSpeed: 8
-  horizontalLimit: 6
+  horizontalLimit: 8
   followSpawnHeading: 0
   startAutomatically: 0
   mobileDragSensitivity: 1.25
@@ -8165,6 +8165,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CrowdManager
   playerPrefab: {fileID: 2361577105870260316, guid: 7891bbb0ef010ef4d85efee364bfdcef, type: 3}
+  maxPlayers: 120
   startingPlayers: 1
   gameOverPanel: {fileID: 1908136323}
   prewarmCount: 90

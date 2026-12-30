@@ -211,7 +211,11 @@ public class GateController : MonoBehaviour
 
     private void OnTriggerStay(Collider other)
     {
-        if (!activated && (row == null || row.Gates.Count == 1))
+        // Handle a crowd entering a single gate or shifting within a gate row.
+        bool singleGate = row == null || row.Gates.Count == 1;
+        bool checkLane = (pairedGate && (gameObject.scene.name == "level2" || gameObject.scene.name == "road")) ||
+            gameObject.scene.name == "desert";
+        if (!activated && (singleGate || checkLane))
             OnTriggerEnter(other);
     }
 
@@ -272,13 +276,6 @@ public class GateController : MonoBehaviour
         );
     }
 
-    private void OnTriggerStay(Collider other)
-    {
-        // The crowd may shift into the selected lane while already in the row.
-        if (!activated && ((pairedGate && (gameObject.scene.name == "level2" || gameObject.scene.name == "road")) ||
-            gameObject.scene.name == "desert"))
-            OnTriggerEnter(other);
-    }
 
     private Vector3 GateCenter() => TryGetComponent(out BoxCollider box) && box.enabled
         ? box.bounds.center : transform.position;
