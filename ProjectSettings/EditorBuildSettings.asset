@@ -6,46 +6,46 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/MainMenu.unity
-    guid: 59565284afa09284eb6e7b5ab131b48b
+    path: Assets/SCENES/UI/MenuScene.unity
+    guid: afdf0b1565025034387aa3acd38d0967
   - enabled: 1
-    path: Assets/Scenes/level1.unity
+    path: Assets/SCENES/level1.unity
     guid: 61cd1cbd74dd9ae479bee3864c9918af
   - enabled: 1
-    path: Assets/Scenes/level2.unity
+    path: Assets/SCENES/level2.unity
     guid: 5d661e4cd940ded4fbd7cc81c7a879e6
   - enabled: 1
-    path: Assets/Scenes/LEVEL 3.unity
+    path: Assets/SCENES/LEVEL 3.unity
     guid: c1b825fd858ad4849b2cda2b88f253b7
   - enabled: 1
-    path: Assets/Scenes/Level4.unity
+    path: Assets/SCENES/Level4.unity
     guid: 087f18c54f1869f479704ba4356722f2
   - enabled: 1
-    path: Assets/Scenes/Bonus.unity
+    path: Assets/SCENES/Bonus.unity
     guid: a23a5ae43313cac48a1f26da22bff606
   - enabled: 1
-    path: Assets/Scenes/desert.unity
+    path: Assets/SCENES/desert.unity
     guid: d6f5c23a930d2174590f91d7d969d9b6
   - enabled: 1
-    path: Assets/Scenes/Desert 1.unity
+    path: Assets/SCENES/Desert 1.unity
     guid: 3fe29af0698a6594b81fb4d14f1457cc
   - enabled: 1
-    path: Assets/Scenes/desert 2.unity
+    path: Assets/SCENES/desert 2.unity
     guid: 05db51ab3b5d5294ca198c8e08180b00
   - enabled: 1
-    path: Assets/Scenes/dungeon.unity
+    path: Assets/SCENES/dungeon.unity
     guid: c1fee7b6d210bfb42ab900f0ba49fc0d
   - enabled: 1
-    path: Assets/Scenes/dungeon2.unity
+    path: Assets/SCENES/dungeon2.unity
     guid: 645dadb373c64fa4991ec9b753d43064
   - enabled: 1
-    path: Assets/Scenes/snow.unity
+    path: Assets/SCENES/snow.unity
     guid: 60b910db4f3cebd4aad712fc662d4b5d
   - enabled: 1
-    path: Assets/Scenes/road.unity
+    path: Assets/SCENES/road.unity
     guid: d2d1af07ef70cb74ca5ffd7000719bfe
   - enabled: 1
-    path: Assets/Scenes/New Scene.unity
+    path: Assets/SCENES/New Scene.unity
     guid: 50dab7efdcb829d4ebc1364d40c3f656
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
