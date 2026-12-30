@@ -8,10 +8,10 @@ public sealed class MainMenuPlay : MonoBehaviour
     public void Play()
     {
         if (loading) return;
-        const string firstLevel = "level1";
+        string firstLevel = LevelCampaign.FirstLevel;
         if (!Application.CanStreamedLevelBeLoaded(firstLevel))
         {
-            Debug.LogError("Enable level1 in the active Build Profile scene list.", this);
+            Debug.LogError("Enable the first campaign level in the active Build Profile scene list.", this);
             return;
         }
 

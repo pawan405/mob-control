@@ -22,6 +22,8 @@ public sealed class ProceduralContentCatalog : ScriptableObject
         public string kind;
     }
 
+    public GameObject arrowEnemyBunch;
+
     public Boss[] bosses = Array.Empty<Boss>();
     public Scenery[] scenery = Array.Empty<Scenery>();
 

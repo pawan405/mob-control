@@ -13,8 +13,8 @@ public sealed class LevelCampaign : MonoBehaviour
 {
     private static readonly string[] Levels =
     {
-        "level1", "level2", "LEVEL 3", "Level4", "desert", "Desert 1",
-        "desert 2", "dungeon", "dungeon2", "snow", "road", "New Scene"
+        "desert", "dungeon", "Desert 1", "dungeon2", "desert 2", "snow",
+        "level1", "road", "level2", "New Scene", "LEVEL 3", "Level4"
     };
 
     private const string Bonus = "Bonus";
@@ -37,6 +37,7 @@ public sealed class LevelCampaign : MonoBehaviour
     internal static bool Includes(string scene) =>
         scene == Bonus || Array.IndexOf(Levels, scene) >= 0;
 
+    internal static string FirstLevel => Levels[0];
     internal static bool IsGenerated => regularLevel > Levels.Length;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -58,7 +59,7 @@ public sealed class LevelCampaign : MonoBehaviour
         // A coprime step visits every theme before the rotation repeats.
         int generatedIndex = number - Levels.Length - 1;
         int block = generatedIndex / Levels.Length;
-        int index = (6 + generatedIndex * 5 + block) % Levels.Length;
+        int index = (generatedIndex * 5 + block) % Levels.Length;
         return Levels[index];
     }
 
@@ -136,6 +137,7 @@ public sealed class LevelCampaign : MonoBehaviour
             ProceduralDungeon.Generate(gates, traps, forward, regularLevel);
             var catalog = Resources.Load<ProceduralContentCatalog>("ProceduralContent");
             ProceduralScenery.Apply(roots, catalog, ProceduralContentCatalog.Theme(gameObject.scene.name), regularLevel);
+            ProceduralArrowBunch.Install(crowd, catalog, forward);
             proceduralBoss = ProceduralBossEncounter.Install(crowd, forward, gates, traps, regularLevel);
             if (proceduralBoss)
             {

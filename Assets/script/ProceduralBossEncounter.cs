@@ -37,7 +37,7 @@ public sealed class ProceduralBossEncounter : MonoBehaviour
         var scene = crowd.gameObject.scene;
         var roots = scene.GetRootGameObjects();
         var bunches = roots.SelectMany(r => r.GetComponentsInChildren<EnemyBunchCollision>())
-            .Where(b => b.isActiveAndEnabled).ToArray();
+            .Where(b => b.isActiveAndEnabled && b.gameObject.name != "Procedural Arrow Enemy Bunch").ToArray();
         float ProgressOf(Component c) => Vector3.Dot(c.TryGetComponent(out Collider col)
             ? col.bounds.center : c.transform.position, forward);
 
