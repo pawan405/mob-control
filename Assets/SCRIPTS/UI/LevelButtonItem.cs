@@ -19,9 +19,11 @@ public class LevelButtonItem : MonoBehaviour
     public void Setup(int level, bool unlocked,
                       Action onClick)
     {
+        if (!button || !levelNumber || !buttonImage) return;
+
         levelNumber.text = level.ToString();
 
-        lockIcon.SetActive(!unlocked);
+        if (lockIcon) lockIcon.SetActive(!unlocked);
 
         button.interactable = unlocked;
 
