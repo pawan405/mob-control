@@ -43,7 +43,7 @@ public sealed class ProceduralContentBuilder : IPreprocessBuildWithReport
         AddBoss(bosses, Monsters + "Monster42/Prefab/Monster42_01.prefab", Monsters + "Monster42/Monster42.fbx", "island", shared, Monsters + "Monster42/ShaderTexture/Monster42_01.png");
         AddBoss(bosses, Frog + "Prefabs/FrogMarauder.prefab", Frog + "Models/FrogMarauder.fbx", "nature", Array.Empty<AnimationClip>(), "0184d1df8dfeb574e86d7b12c0e1cd99");
         catalog.bosses = bosses.ToArray();
-        catalog.arrowEnemyBunch = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/prefab/Arrow_enemy_bunch.prefab");
+        catalog.arrowEnemyBunch = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/PREFABS/Arrow_enemy_bunch.prefab");
         var scenery = new List<ProceduralContentCatalog.Scenery>();
         void Add(string path, string theme, string kind)
         {
